@@ -3013,6 +3013,8 @@ void Viewport::handle_events() {
                             // pointer only moves the target.
                             tube_target = *point;
                             tube_end = *point;
+                            tube_aim = *point;
+                            tube_trail.clear();
                             tube_pressure = pressure;
                             tube_following = true;
                             tube_advanced = PaintClock::now();

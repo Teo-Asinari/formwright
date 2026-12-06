@@ -24,6 +24,13 @@ double seconds_now() {
 
 } // namespace
 
+// The clock replay paces strokes by: wall time, or, while the agent records
+// at a fixed rate, the recording's own time, so each saved frame moves a
+// stroke on by the same step however long the frame took to draw.
+double Viewport::replay_clock() const {
+    return frame_capture && capture_fps > 0.0 ? capture_clock : seconds_now();
+}
+
 std::string Viewport::replay_object_name() const {
     const int object = sculpt_on ? sculpt_object : paint.object;
     return object >= 0 &&
@@ -87,7 +94,7 @@ void Viewport::start_replay(bool fast) {
 void Viewport::begin_replay(std::unique_ptr<Replay> r, double speed,
                             const std::string &from) {
     r->speed = speed;
-    r->phase_start = seconds_now();
+    r->phase_start = replay_clock();
     r->saved_target = target;
     r->saved_yaw = yaw;
     r->saved_pitch = pitch;
@@ -278,7 +285,7 @@ void Viewport::replay_frame() {
     if (!replay)
         return;
     auto &r = *replay;
-    const double now = seconds_now();
+    const double now = replay_clock();
     for (int guard = 0; guard < 1000; ++guard) {
         if (r.next >= r.strokes.size()) {
             if (!sculpt_stroke && !stroke_active)

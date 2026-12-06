@@ -1079,6 +1079,13 @@ int Viewport::run() {
             }
         }
         FrameLocals locals;
+        // A locked view draws this frame from its pose; the working camera
+        // (a replayed stroke's) comes back once the frame is drawn.
+        std::optional<ViewPose> working_view;
+        if (view_lock) {
+            working_view = view_pose();
+            set_view_pose(*view_lock);
+        }
         other_cpu_ms = std::chrono::duration<double, std::milli>(
                            std::chrono::steady_clock::now() - frame_start)
                            .count();
@@ -1093,6 +1100,8 @@ int Viewport::run() {
         scene_timer.end();
         const auto cpu_scene_end = std::chrono::steady_clock::now();
         render_ui(locals);
+        if (working_view)
+            set_view_pose(*working_view);
         scene_cpu_ms = std::chrono::duration<double, std::milli>(
                            cpu_scene_end - cpu_start)
                            .count();

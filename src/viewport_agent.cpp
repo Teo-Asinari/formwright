@@ -28,6 +28,7 @@
 #include <fstream>
 #include <iterator>
 #include <map>
+#include <optional>
 #include <sstream>
 #include <system_error>
 #include <tuple>
@@ -89,9 +90,17 @@ constexpr MethodDoc kMethods[]{
      "and object; answers when they have landed. They leave what the hand "
      "sculpted unchanged unless protect: false"},
     {"screenshot", "path?: string", "writes the next frame as PNG"},
-    {"record", "path?: string, stop?: bool",
+    {"record", "path?: string, stop?: bool, fps?: number",
      "writes every frame as PNG to a folder, with frames.txt giving each "
-     "frame's time, until record stop: true; answers the folder and frames"},
+     "frame's time, until record stop: true; answers the folder and frames. "
+     "With fps, strokes replay on the recording's clock (1/fps a frame), so "
+     "the frames play back smoothly at that rate however slowly they drew"},
+    {"view_lock", "on: bool",
+     "on: every frame is drawn from the camera as it is now, while strokes "
+     "still replay from their own cameras; off: back to the working camera"},
+    {"glide", "frames: number, yaw?, pitch?, distance?, target?: [x, y, z]",
+     "eases the camera to the given pose over that many frames, one step a "
+     "frame; answers when it arrives"},
     {"wait", "frames: number", "lets frames pass"},
     {"propose", "label: string",
      "holds what follows for the user: a proposal they keep (Enter) or "
@@ -1454,7 +1463,60 @@ void op_record(Viewport &v, Request &r) {
                             ? std::filesystem::path(r.body["path"].str())
                             : v.agent_inbox() / "recordings" / r.id;
     v.frame_capture = std::make_unique<FrameCapture>(folder);
+    v.capture_fps = std::max(0.0, r.body["fps"].num(0.0));
+    v.capture_clock = 0.0;
     reply_with(r, Json().str("path", folder.string()).text());
+}
+
+void op_view_lock(Viewport &v, Request &r) {
+    if (r.body["on"].yes(true))
+        v.view_lock = v.view_pose();
+    else
+        v.view_lock.reset();
+    settle(r, 1);
+    reply_with(r, Json().boolean("locked", v.view_lock.has_value()).text());
+}
+
+// A camera move made in the app, a step each frame, so a recording gets one
+// even step per frame rather than whatever the agent's requests manage.
+void op_glide(Viewport &v, Request &r) {
+    const int frames =
+        std::clamp(static_cast<int>(r.body["frames"].num(30)), 1, 6000);
+    struct Pose {
+        dcc::Vec3 target{};
+        float yaw{}, pitch{}, distance{};
+    };
+    auto from = std::make_shared<std::optional<Pose>>();
+    Pose to{v.target, v.yaw, v.pitch, v.distance};
+    const auto &b = r.body;
+    if (b.has("yaw"))
+        to.yaw = static_cast<float>(b["yaw"].num());
+    if (b.has("pitch"))
+        to.pitch = static_cast<float>(b["pitch"].num());
+    if (b.has("distance"))
+        to.distance = static_cast<float>(b["distance"].num());
+    if (b.has("target"))
+        to.target = {static_cast<float>(b["target"][0].num()),
+                     static_cast<float>(b["target"][1].num()),
+                     static_cast<float>(b["target"][2].num())};
+    auto step = std::make_shared<int>(0);
+    r.steps.push_back({[&v, from, to, step, frames] {
+        if (!*from)
+            *from = Pose{v.target, v.yaw, v.pitch, v.distance};
+        const auto &a = **from;
+        ++*step;
+        const float t = static_cast<float>(*step) / static_cast<float>(frames);
+        const float e = 0.5F - 0.5F * std::cos(3.14159265F * t);
+        const auto mix = [e](float x, float y) { return x + (y - x) * e; };
+        v.target = {mix(a.target.x, to.target.x), mix(a.target.y, to.target.y),
+                    mix(a.target.z, to.target.z)};
+        v.yaw = mix(a.yaw, to.yaw);
+        v.pitch = mix(a.pitch, to.pitch);
+        v.distance = mix(a.distance, to.distance);
+        return *step >= frames;
+    }});
+    settle(r, 1);
+    reply_with(r, "{}");
 }
 
 void op_wait(Viewport &, Request &r) {
@@ -1508,6 +1570,8 @@ constexpr std::pair<const char *, Handler> kHandlers[]{
     {"screenshot", op_screenshot},
     {"record", op_record},
     {"wait", op_wait},
+    {"glide", op_glide},
+    {"view_lock", op_view_lock},
     {"open", op_open},
     {"quit", op_quit},
     {"contributions", op_contributions},

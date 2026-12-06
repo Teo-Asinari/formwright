@@ -3059,6 +3059,8 @@ void Viewport::render_ui(FrameLocals &locals) {
         int capture_w{}, capture_h{};
         framebuffer_size(capture_w, capture_h);
         frame_capture->capture(capture_w, capture_h);
+        if (capture_fps > 0.0)
+            capture_clock += 1.0 / capture_fps;
     }
     ui_marks.mark(6);
     ui_marks.finish();

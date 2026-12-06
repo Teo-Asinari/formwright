@@ -1688,14 +1688,71 @@ void Viewport::advance_tube() {
     if (!tube_following || !sculpt_stroke || sculpt_tool != SculptTool::tube)
         return;
     const auto now = PaintClock::now();
-    const float dt = std::chrono::duration<float>(now - tube_advanced).count();
+    const float wall =
+        std::chrono::duration<float>(now - tube_advanced).count();
     tube_advanced = now;
     // A frame lost to a file dialog or a first frame after a stall must not
-    // teleport the tube through everything the pointer crossed meanwhile.
-    const float step = std::min(dt, 0.1F);
-    tube_end = dcc::tube_follow_advance(
-        tube_end, tube_target, sculpt_brush.radius, step, tube_follow);
-    tube_step(tube_end, tube_pressure);
+    // teleport the tube through everything the pointer crossed meanwhile. A
+    // frame being captured to video is a fixed slice of the video's time,
+    // however long it took to render.
+    const float dt = frame_capture && capture_fps > 0.0
+                         ? static_cast<float>(1.0 / capture_fps)
+                         : std::min(wall, 0.1F);
+    follow_tube_trail(dt);
+}
+
+// The frame's advance, cut into steps no longer than a fraction of the brush:
+// each step aims at the point the pointer had reached by then along the path
+// it reported, so the clay follows that path's curve and not the chord to
+// wherever the pointer ended up.
+namespace {
+float span_length(dcc::Vec3 v) {
+    return std::sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+}
+} // namespace
+
+void Viewport::follow_tube_trail(float dt) {
+    const float radius = std::max(sculpt_brush.radius, 1e-4F);
+    std::vector<std::pair<dcc::Vec3, float>> path;
+    path.reserve(tube_trail.size() + 1);
+    path.emplace_back(tube_aim, tube_trail.empty()
+                                    ? tube_pressure
+                                    : tube_trail.front().second);
+    for (const auto &p : tube_trail)
+        path.push_back(p);
+    tube_trail.clear();
+    tube_aim = tube_target;
+    std::vector<float> at(path.size(), 0.F);
+    for (std::size_t i = 1; i < path.size(); ++i)
+        at[i] = at[i - 1] + span_length(sub(path[i].first, path[i - 1].first));
+    const float total = at.back();
+    const float gap = span_length(sub(tube_target, tube_end));
+    const int steps = std::clamp(
+        static_cast<int>(std::ceil((total + gap) / (0.4F * radius))), 1, 96);
+    std::size_t seg = 1;
+    for (int k = 1; k <= steps; ++k) {
+        const float want =
+            total * static_cast<float>(k) / static_cast<float>(steps);
+        dcc::Vec3 aim = path.back().first;
+        float pressure = path.back().second;
+        while (seg < path.size() && at[seg] < want)
+            ++seg;
+        if (seg < path.size() && total > 0.F) {
+            const float span = std::max(at[seg] - at[seg - 1], 1e-9F);
+            const float f = std::clamp((want - at[seg - 1]) / span, 0.F, 1.F);
+            aim = add(path[seg - 1].first,
+                      scale(sub(path[seg].first, path[seg - 1].first), f));
+            pressure = path[seg - 1].second +
+                       (path[seg].second - path[seg - 1].second) * f;
+        }
+        const auto next = dcc::tube_follow_advance(
+            tube_end, aim, sculpt_brush.radius, dt / static_cast<float>(steps),
+            tube_follow);
+        if (span_length(sub(next, tube_end)) <= 0.F && k < steps)
+            continue;
+        tube_end = next;
+        tube_step(tube_end, pressure);
+    }
 }
 
 // Everything still owed to the target, written at once. Used when the stroke
@@ -1704,11 +1761,24 @@ void Viewport::advance_tube() {
 void Viewport::flush_tube() {
     if (!tube_following)
         return;
+    if (sculpt_stroke && sculpt_tool == SculptTool::tube) {
+        if (!tube_trail.empty())
+            follow_tube_trail(0.F);
+        // The last span in short steps, so its pressure is the stroke's.
+        const float radius = std::max(sculpt_brush.radius, 1e-4F);
+        const auto from = tube_end;
+        const auto span = sub(tube_target, from);
+        const int steps = std::clamp(
+            static_cast<int>(std::ceil(span_length(span) / (0.4F * radius))),
+            1, 96);
+        for (int k = 1; k <= steps; ++k) {
+            tube_end = add(from, scale(span, static_cast<float>(k) /
+                                                 static_cast<float>(steps)));
+            tube_step(tube_end, tube_pressure);
+        }
+    }
     tube_following = false;
-    if (!sculpt_stroke || sculpt_tool != SculptTool::tube)
-        return;
-    tube_end = tube_target;
-    tube_step(tube_end, tube_pressure);
+    tube_trail.clear();
 }
 
 // Where the pointer is, for a path being placed: on the surface if it is over
@@ -1936,6 +2006,7 @@ void Viewport::sculpt_dab_at(int mx, int my) {
             // The pointer aims the tube; advance_tube is what lays the clay.
             tube_target = *point;
             tube_pressure = pressure;
+            tube_trail.emplace_back(*point, pressure);
         } else if (sculpt_tool == SculptTool::paint) {
             if (sculpt->paint_to(*point, sculpt_brush.radius,
                                  voxel_paint_depth * sculpt_brush.radius,

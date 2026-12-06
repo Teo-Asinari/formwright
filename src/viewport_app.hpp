@@ -565,6 +565,30 @@ struct Viewport {
     std::string frame_shot;
     // Every frame to a folder while the agent records (`record`).
     std::unique_ptr<FrameCapture> frame_capture;
+    // With `record` fps set: replay's clock while recording, moved on by
+    // 1/capture_fps per captured frame (replay_clock).
+    double capture_fps = 0.0;
+    double capture_clock = 0.0;
+    [[nodiscard]] double replay_clock() const;
+    // The agent's `view_lock`: frames are drawn from this pose while strokes
+    // replay from their own cameras, so a recording holds one angle.
+    struct ViewPose {
+        dcc::Vec3 target{};
+        float yaw{}, pitch{}, distance{}, view_half{};
+        bool ortho{};
+    };
+    std::optional<ViewPose> view_lock;
+    [[nodiscard]] ViewPose view_pose() const {
+        return {target, yaw, pitch, distance, view_half, ortho};
+    }
+    void set_view_pose(const ViewPose &p) {
+        target = p.target;
+        yaw = p.yaw;
+        pitch = p.pitch;
+        distance = p.distance;
+        view_half = p.view_half;
+        ortho = p.ortho;
+    }
     // The Logo element: designs from logos/*.frag (and the built-in one),
     // their values in logo.json.
     std::vector<LogoDesign> logo_designs;
@@ -2401,6 +2425,13 @@ struct Viewport {
     // event, so a tube keeps closing on its target while the pen sits still.
     dcc::Vec3 tube_target{};
     dcc::Vec3 tube_end{};
+    // Where the pointer went since the frame last advanced the tube, in the
+    // order it was reported, starting from `tube_aim`, the target that frame
+    // ended on. A frame steps the tube along this path rather than straight at
+    // the newest target, so a fast stroke on a slow frame stays a curve
+    // instead of a polygon of one chord a frame.
+    dcc::Vec3 tube_aim{};
+    std::vector<std::pair<dcc::Vec3, float>> tube_trail;
     float tube_pressure = 1.F;
     bool tube_following = false;
     dcc::TubeFollow tube_follow{};
@@ -3475,6 +3506,7 @@ struct Viewport {
     void advance_tube();
     [[nodiscard]] float tube_sizing_pressure(float pressure) const;
     void flush_tube();
+    void follow_tube_trail(float dt);
     void update_stamp(int mx, int my);
     // Past the largest stamp the clay previews live (stamp_preview_max), only
     // its outline shows, with a warning, until it is applied or shrunk.

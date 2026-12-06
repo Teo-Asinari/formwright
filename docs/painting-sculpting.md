@@ -145,7 +145,9 @@ whole square footprint receives refinement.
 
 Voxel **Tube** follows a stabilized path with a translucent preview of the pending
 shape, including its end caps. **Smoothing (seconds)** in the Tool panel adjusts
-the trailing response. Thickness stays constant unless **Pressure size**
+the trailing response. The tube follows the path the pointer actually took between
+frames, in steps shorter than its radius, so a fast stroke on a slow frame stays
+a curve rather than a chain of straight chords. Thickness stays constant unless **Pressure size**
 (**0**) is enabled. Pressure taper has a 35% minimum radius and changes gradually
 along the stroke to avoid swollen ends followed by narrow tips. A tube joins the
 clay beneath it with a small rounded fillet (about a third of its radius), so
