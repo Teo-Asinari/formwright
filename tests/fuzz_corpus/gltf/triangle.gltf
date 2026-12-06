@@ -1,0 +1,172 @@
+{
+ "asset": {
+  "version": "2.0"
+ },
+ "scene": 0,
+ "scenes": [
+  {
+   "nodes": [
+    0,
+    2
+   ]
+  }
+ ],
+ "nodes": [
+  {
+   "name": "Parent",
+   "children": [
+    1
+   ]
+  },
+  {
+   "name": "Child",
+   "mesh": 0,
+   "translation": [
+    0.0,
+    2.0,
+    0.0
+   ]
+  },
+  {
+   "name": "Sun",
+   "extensions": {
+    "KHR_lights_punctual": {
+     "light": 0
+    }
+   },
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  }
+ ],
+ "extensions": {
+  "KHR_lights_punctual": {
+   "lights": [
+    {
+     "type": "directional",
+     "color": [
+      1,
+      0.9,
+      0.8
+     ],
+     "intensity": 3.0
+    },
+    {
+     "type": "spot",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "intensity": 5.0,
+     "spot": {
+      "innerConeAngle": 0.2,
+      "outerConeAngle": 0.6
+     }
+    }
+   ]
+  }
+ },
+ "extensionsUsed": [
+  "KHR_lights_punctual"
+ ],
+ "meshes": [
+  {
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 0,
+      "NORMAL": 1,
+      "TEXCOORD_0": 2
+     },
+     "indices": 3,
+     "material": 0
+    }
+   ]
+  }
+ ],
+ "materials": [
+  {
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.25,
+     0.5,
+     0.75,
+     1.0
+    ],
+    "metallicFactor": 0.5,
+    "roughnessFactor": 0.25,
+    "metallicRoughnessTexture": {
+     "index": 0
+    }
+   }
+  }
+ ],
+ "textures": [
+  {
+   "source": 0
+  }
+ ],
+ "images": [
+  {
+   "uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAGklEQVR4nGPkSjnxn4uLi4FFRESEgYuLiwEAJEICs5nFP0YAAAAASUVORK5CYII="
+  }
+ ],
+ "buffers": [
+  {
+   "byteLength": 102,
+   "uri": "data:application/octet-stream;base64,AAAAAAAAAAAAAAAAAACAPwAAAAAAAAAAAAAAAAAAgD8AAAAAAAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAABAAIA"
+  }
+ ],
+ "bufferViews": [
+  {
+   "buffer": 0,
+   "byteOffset": 0,
+   "byteLength": 36
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 36,
+   "byteLength": 36
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 72,
+   "byteLength": 24
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 96,
+   "byteLength": 6
+  }
+ ],
+ "accessors": [
+  {
+   "bufferView": 0,
+   "componentType": 5126,
+   "count": 3,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 1,
+   "componentType": 5126,
+   "count": 3,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 2,
+   "componentType": 5126,
+   "count": 3,
+   "type": "VEC2"
+  },
+  {
+   "bufferView": 3,
+   "componentType": 5123,
+   "count": 3,
+   "type": "SCALAR"
+  }
+ ]
+}

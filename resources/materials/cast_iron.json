@@ -1,0 +1,16 @@
+{
+  "format": "formwright.material/1",
+  "name": "Cast iron",
+  "size": 1024,
+  "nodes": [
+    {"id": "white_noise_1", "type": "white_noise", "params": {"scale": 384, "seed": 12}},
+    {"id": "perlin_noise_2", "type": "perlin_noise", "params": {"octaves": 4, "scale": 20, "seed": 21}},
+    {"id": "blend_3", "type": "blend", "params": {"mode": "overlay", "opacity": 0.5}, "inputs": {"background": "perlin_noise_2", "foreground": "white_noise_1"}},
+    {"id": "gradient_map_4", "type": "gradient_map", "params": {"stops": [0, 0.2, 0.2, 0.21, 1, 0.36, 0.36, 0.37]}, "inputs": {"input": "blend_3"}},
+    {"id": "uniform_5", "type": "uniform", "params": {"color": [1]}},
+    {"id": "levels_6", "type": "levels", "params": {"out_high": 0.8, "out_low": 0.55}, "inputs": {"input": "blend_3"}},
+    {"id": "levels_7", "type": "levels", "params": {"out_high": 0.6, "out_low": 0.4}, "inputs": {"input": "blend_3"}},
+    {"id": "normal_from_height_8", "type": "normal_from_height", "params": {"intensity": 0.012}, "inputs": {"input": "levels_7"}}
+  ],
+  "outputs": {"base_color": "gradient_map_4", "height": "levels_7", "metallic": "uniform_5", "normal": "normal_from_height_8", "roughness": "levels_6"}
+}

@@ -1,0 +1,15 @@
+{
+  "format": "formwright.material/1",
+  "name": "Sickly cel paint",
+  "size": 1024,
+  "nodes": [
+    {"id": "perlin_noise_1", "type": "perlin_noise", "params": {"octaves": 3, "scale": 4, "seed": 141}},
+    {"id": "quantize_2", "type": "quantize", "params": {"steps": 3}, "inputs": {"input": "perlin_noise_1"}},
+    {"id": "gradient_map_3", "type": "gradient_map", "params": {"stops": [0.0, 0.42, 0.52, 0.28, 0.5, 0.66, 0.78, 0.44, 1.0, 0.9, 0.92, 0.66]}, "inputs": {"input": "quantize_2"}},
+    {"id": "uniform_4", "type": "uniform", "params": {"color": [0.55]}},
+    {"id": "uniform_5", "type": "uniform", "params": {"color": [0.5]}},
+    {"id": "normal_from_height_6", "type": "normal_from_height", "params": {"intensity": 0.001}, "inputs": {"input": "uniform_5"}},
+    {"id": "uniform_7", "type": "uniform", "params": {"color": [0.0]}}
+  ],
+  "outputs": {"base_color": "gradient_map_3", "height": "uniform_5", "metallic": "uniform_7", "normal": "normal_from_height_6", "roughness": "uniform_4"}
+}

@@ -1,0 +1,353 @@
+{
+  "format": "formwright.smart_material/1",
+  "name": "Worn red paint",
+  "layers": [
+    {
+      "name": "Steel",
+      "blend": "normal",
+      "opacity": 1.0,
+      "fill": {
+        "format": "formwright.material/1",
+        "name": "Bare steel",
+        "size": 64,
+        "nodes": [
+          {
+            "id": "uniform_1",
+            "type": "uniform",
+            "params": {
+              "color": [
+                0.62,
+                0.62,
+                0.6
+              ]
+            }
+          },
+          {
+            "id": "uniform_2",
+            "type": "uniform",
+            "params": {
+              "color": [
+                0.3
+              ]
+            }
+          },
+          {
+            "id": "uniform_3",
+            "type": "uniform",
+            "params": {
+              "color": [
+                1
+              ]
+            }
+          }
+        ],
+        "outputs": {
+          "base_color": "uniform_1",
+          "metallic": "uniform_3",
+          "roughness": "uniform_2"
+        }
+      },
+      "fill_scale": 1
+    },
+    {
+      "name": "Paint",
+      "blend": "normal",
+      "opacity": 1.0,
+      "fill": {
+        "format": "formwright.material/1",
+        "name": "Red paint",
+        "size": 64,
+        "nodes": [
+          {
+            "id": "uniform_1",
+            "type": "uniform",
+            "params": {
+              "color": [
+                0.55,
+                0.07,
+                0.05
+              ]
+            }
+          },
+          {
+            "id": "uniform_2",
+            "type": "uniform",
+            "params": {
+              "color": [
+                0.45
+              ]
+            }
+          },
+          {
+            "id": "uniform_3",
+            "type": "uniform",
+            "params": {
+              "color": [
+                0
+              ]
+            }
+          }
+        ],
+        "outputs": {
+          "base_color": "uniform_1",
+          "metallic": "uniform_3",
+          "roughness": "uniform_2"
+        }
+      },
+      "fill_scale": 1,
+      "mask": {
+        "start": 1,
+        "effects": [
+          {
+            "kind": "generator",
+            "label": "edge wear",
+            "generator": {
+              "format": "formwright.material/1",
+              "name": "Edge wear",
+              "size": 512,
+              "nodes": [
+                {
+                  "id": "input_1",
+                  "type": "input",
+                  "params": {
+                    "default": 0.5,
+                    "name": "curvature"
+                  }
+                },
+                {
+                  "id": "histogram_scan_2",
+                  "type": "histogram_scan",
+                  "params": {
+                    "contrast": 0.7,
+                    "position": 0.3
+                  },
+                  "inputs": {
+                    "input": "input_1"
+                  }
+                },
+                {
+                  "id": "perlin_noise_3",
+                  "type": "perlin_noise",
+                  "params": {
+                    "octaves": 6,
+                    "scale": 8
+                  }
+                },
+                {
+                  "id": "blend_4",
+                  "type": "blend",
+                  "params": {
+                    "mode": "multiply"
+                  },
+                  "inputs": {
+                    "background": "histogram_scan_2",
+                    "foreground": "perlin_noise_3"
+                  }
+                },
+                {
+                  "id": "histogram_scan_5",
+                  "type": "histogram_scan",
+                  "params": {
+                    "contrast": 0.75,
+                    "position": 0.55
+                  },
+                  "inputs": {
+                    "input": "blend_4"
+                  }
+                }
+              ],
+              "outputs": {
+                "mask": "histogram_scan_5"
+              }
+            },
+            "op": "subtract"
+          },
+          {
+            "kind": "paint",
+            "label": "touch-ups"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Grime",
+      "blend": "normal",
+      "opacity": 0.85,
+      "fill": {
+        "format": "formwright.material/1",
+        "name": "Grime",
+        "size": 64,
+        "nodes": [
+          {
+            "id": "uniform_1",
+            "type": "uniform",
+            "params": {
+              "color": [
+                0.1,
+                0.08,
+                0.06
+              ]
+            }
+          },
+          {
+            "id": "uniform_2",
+            "type": "uniform",
+            "params": {
+              "color": [
+                0.85
+              ]
+            }
+          },
+          {
+            "id": "uniform_3",
+            "type": "uniform",
+            "params": {
+              "color": [
+                0
+              ]
+            }
+          }
+        ],
+        "outputs": {
+          "base_color": "uniform_1",
+          "metallic": "uniform_3",
+          "roughness": "uniform_2"
+        }
+      },
+      "fill_scale": 1,
+      "mask": {
+        "start": 0,
+        "effects": [
+          {
+            "kind": "generator",
+            "label": "cavity dirt",
+            "generator": {
+              "format": "formwright.material/1",
+              "name": "Cavity dirt",
+              "size": 512,
+              "nodes": [
+                {
+                  "id": "input_1",
+                  "type": "input",
+                  "params": {
+                    "default": 1,
+                    "name": "ambient_occlusion"
+                  }
+                },
+                {
+                  "id": "input_2",
+                  "type": "input",
+                  "params": {
+                    "default": 0.5,
+                    "name": "curvature"
+                  }
+                },
+                {
+                  "id": "invert_3",
+                  "type": "invert",
+                  "inputs": {
+                    "input": "input_2"
+                  }
+                },
+                {
+                  "id": "invert_4",
+                  "type": "invert",
+                  "inputs": {
+                    "input": "input_1"
+                  }
+                },
+                {
+                  "id": "blend_5",
+                  "type": "blend",
+                  "params": {
+                    "mode": "lighten"
+                  },
+                  "inputs": {
+                    "background": "invert_4",
+                    "foreground": "invert_3"
+                  }
+                },
+                {
+                  "id": "histogram_scan_6",
+                  "type": "histogram_scan",
+                  "params": {
+                    "contrast": 0.5,
+                    "position": 0.3
+                  },
+                  "inputs": {
+                    "input": "blend_5"
+                  }
+                }
+              ],
+              "outputs": {
+                "mask": "histogram_scan_6"
+              }
+            }
+          },
+          {
+            "kind": "generator",
+            "label": "grunge",
+            "generator": {
+              "format": "formwright.material/1",
+              "name": "Grunge",
+              "size": 512,
+              "nodes": [
+                {
+                  "id": "perlin_noise_1",
+                  "type": "perlin_noise",
+                  "params": {
+                    "octaves": 7,
+                    "persistence": 0.6,
+                    "scale": 5,
+                    "seed": 23
+                  }
+                },
+                {
+                  "id": "cells_2",
+                  "type": "cells",
+                  "params": {
+                    "mode": "f1",
+                    "scale": 24,
+                    "seed": 5
+                  }
+                },
+                {
+                  "id": "blend_3",
+                  "type": "blend",
+                  "params": {
+                    "mode": "overlay",
+                    "opacity": 0.6
+                  },
+                  "inputs": {
+                    "background": "perlin_noise_1",
+                    "foreground": "cells_2"
+                  }
+                },
+                {
+                  "id": "histogram_scan_4",
+                  "type": "histogram_scan",
+                  "params": {
+                    "contrast": 0.6,
+                    "position": 0.45
+                  },
+                  "inputs": {
+                    "input": "blend_3"
+                  }
+                }
+              ],
+              "outputs": {
+                "mask": "histogram_scan_4"
+              }
+            },
+            "op": "multiply",
+            "opacity": 0.6
+          },
+          {
+            "kind": "paint",
+            "label": "touch-ups"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "format": "formwright.material/1",
+  "name": "Polished gold",
+  "size": 1024,
+  "nodes": [
+    {"id": "perlin_noise_1", "type": "perlin_noise", "params": {"octaves": 5, "scale": 3, "seed": 52}},
+    {"id": "perlin_noise_2", "type": "perlin_noise", "params": {"octaves": 2, "scale": 80, "seed": 7}},
+    {"id": "blend_3", "type": "blend", "params": {"mode": "overlay", "opacity": 0.3}, "inputs": {"background": "perlin_noise_1", "foreground": "perlin_noise_2"}},
+    {"id": "gradient_map_4", "type": "gradient_map", "params": {"stops": [0, 0.9, 0.66, 0.28, 1, 1, 0.8, 0.4]}, "inputs": {"input": "blend_3"}},
+    {"id": "uniform_5", "type": "uniform", "params": {"color": [1]}},
+    {"id": "levels_6", "type": "levels", "params": {"out_high": 0.22, "out_low": 0.08}, "inputs": {"input": "blend_3"}},
+    {"id": "levels_7", "type": "levels", "params": {"out_high": 0.505, "out_low": 0.495}, "inputs": {"input": "perlin_noise_2"}},
+    {"id": "normal_from_height_8", "type": "normal_from_height", "params": {"intensity": 0.002}, "inputs": {"input": "levels_7"}}
+  ],
+  "outputs": {"base_color": "gradient_map_4", "height": "levels_7", "metallic": "uniform_5", "normal": "normal_from_height_8", "roughness": "levels_6"}
+}

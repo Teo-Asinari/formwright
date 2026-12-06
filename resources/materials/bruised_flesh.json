@@ -1,0 +1,16 @@
+{
+  "format": "formwright.material/1",
+  "name": "Bruised flesh",
+  "size": 1024,
+  "nodes": [
+    {"id": "perlin_noise_1", "type": "perlin_noise", "params": {"octaves": 4, "scale": 3, "seed": 91}},
+    {"id": "perlin_noise_2", "type": "perlin_noise", "params": {"octaves": 4, "scale": 12, "seed": 92}},
+    {"id": "blend_3", "type": "blend", "params": {"mode": "overlay", "opacity": 0.5}, "inputs": {"background": "perlin_noise_1", "foreground": "perlin_noise_2"}},
+    {"id": "gradient_map_4", "type": "gradient_map", "params": {"stops": [0.0, 0.2, 0.08, 0.26, 0.3, 0.42, 0.14, 0.3, 0.55, 0.7, 0.32, 0.3, 0.75, 0.68, 0.62, 0.28, 1.0, 0.86, 0.66, 0.54]}, "inputs": {"input": "blend_3"}},
+    {"id": "levels_5", "type": "levels", "params": {"out_high": 0.5, "out_low": 0.3}, "inputs": {"input": "perlin_noise_2"}},
+    {"id": "levels_6", "type": "levels", "params": {"out_high": 0.55, "out_low": 0.45}, "inputs": {"input": "blend_3"}},
+    {"id": "normal_from_height_7", "type": "normal_from_height", "params": {"intensity": 0.006}, "inputs": {"input": "levels_6"}},
+    {"id": "uniform_8", "type": "uniform", "params": {"color": [0.0]}}
+  ],
+  "outputs": {"base_color": "gradient_map_4", "height": "levels_6", "metallic": "uniform_8", "normal": "normal_from_height_7", "roughness": "levels_5"}
+}

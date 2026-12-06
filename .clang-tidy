@@ -1,0 +1,22 @@
+Checks: >
+  -*,
+  bugprone-*,
+  clang-analyzer-*,
+  concurrency-*,
+  performance-*,
+  portability-*,
+  readability-function-size,
+  readability-function-cognitive-complexity,
+  bugprone-easily-swappable-parameters,
+  readability-identifier-naming
+WarningsAsErrors: ''
+HeaderFilterRegex: '^(src|include|tests)/'
+CheckOptions:
+  readability-identifier-naming.NamespaceCase: lower_case
+  readability-identifier-naming.ClassCase: CamelCase
+  readability-identifier-naming.FunctionCase: lower_case
+  readability-identifier-naming.VariableCase: lower_case
+  readability-function-size.LineThreshold: 80
+  readability-function-size.StatementThreshold: 40
+  readability-function-size.BranchThreshold: 8
+  readability-function-size.ParameterThreshold: 5

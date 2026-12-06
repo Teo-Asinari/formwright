@@ -1,0 +1,21 @@
+{
+  "format": "formwright.material/1",
+  "name": "Plasticine thumbprints",
+  "size": 1024,
+  "nodes": [
+    {"id": "perlin_noise_1", "type": "perlin_noise", "params": {"octaves": 3, "scale": 3, "seed": 131}},
+    {"id": "quantize_2", "type": "quantize", "params": {"steps": 14}, "inputs": {"input": "perlin_noise_1"}},
+    {"id": "edge_detect_3", "type": "edge_detect", "params": {"contrast": 6, "width": 0.003}, "inputs": {"input": "quantize_2"}},
+    {"id": "blur_4", "type": "blur", "params": {"radius": 0.001}, "inputs": {"input": "edge_detect_3"}},
+    {"id": "perlin_noise_5", "type": "perlin_noise", "params": {"octaves": 4, "scale": 5, "seed": 132}},
+    {"id": "gradient_map_6", "type": "gradient_map", "params": {"stops": [0.0, 0.18, 0.55, 0.52, 1.0, 0.3, 0.7, 0.64]}, "inputs": {"input": "perlin_noise_5"}},
+    {"id": "uniform_7", "type": "uniform", "params": {"color": [0.1, 0.35, 0.33]}},
+    {"id": "blend_8", "type": "blend", "params": {"opacity": 0.6}, "inputs": {"background": "gradient_map_6", "foreground": "uniform_7", "mask": "blur_4"}},
+    {"id": "levels_9", "type": "levels", "params": {"out_high": 0.7, "out_low": 0.55}, "inputs": {"input": "perlin_noise_5"}},
+    {"id": "levels_10", "type": "levels", "params": {"out_high": 0.6, "out_low": 0.4}, "inputs": {"input": "perlin_noise_5"}},
+    {"id": "blend_11", "type": "blend", "params": {"mode": "subtract", "opacity": 0.3}, "inputs": {"background": "levels_10", "foreground": "blur_4"}},
+    {"id": "normal_from_height_12", "type": "normal_from_height", "params": {"intensity": 0.01}, "inputs": {"input": "blend_11"}},
+    {"id": "uniform_13", "type": "uniform", "params": {"color": [0.0]}}
+  ],
+  "outputs": {"base_color": "blend_8", "height": "blend_11", "metallic": "uniform_13", "normal": "normal_from_height_12", "roughness": "levels_9"}
+}

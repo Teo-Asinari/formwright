@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+cd "$(git rev-parse --show-toplevel)"
+if command -v python3 >/dev/null 2>&1; then
+    exec python3 scripts/check_docs.py --staged --fix
+fi
+if command -v python >/dev/null 2>&1; then
+    exec python scripts/check_docs.py --staged --fix
+fi
+echo 'Documentation hook requires Python 3.9 or newer.' >&2
+exit 1

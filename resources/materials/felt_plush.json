@@ -1,0 +1,16 @@
+{
+  "format": "formwright.material/1",
+  "name": "Felt plush",
+  "size": 1024,
+  "nodes": [
+    {"id": "white_noise_1", "type": "white_noise", "params": {"scale": 512, "seed": 151}},
+    {"id": "blur_2", "type": "blur", "params": {"radius": 0.0012}, "inputs": {"input": "white_noise_1"}},
+    {"id": "perlin_noise_3", "type": "perlin_noise", "params": {"octaves": 4, "scale": 24, "seed": 152}},
+    {"id": "blend_4", "type": "blend", "params": {"mode": "overlay", "opacity": 0.6}, "inputs": {"background": "perlin_noise_3", "foreground": "blur_2"}},
+    {"id": "gradient_map_5", "type": "gradient_map", "params": {"stops": [0.0, 0.52, 0.36, 0.06, 1.0, 0.86, 0.66, 0.2]}, "inputs": {"input": "blend_4"}},
+    {"id": "uniform_6", "type": "uniform", "params": {"color": [0.96]}},
+    {"id": "normal_from_height_7", "type": "normal_from_height", "params": {"intensity": 0.004}, "inputs": {"input": "blend_4"}},
+    {"id": "uniform_8", "type": "uniform", "params": {"color": [0.0]}}
+  ],
+  "outputs": {"base_color": "gradient_map_5", "height": "blend_4", "metallic": "uniform_8", "normal": "normal_from_height_7", "roughness": "uniform_6"}
+}

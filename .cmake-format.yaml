@@ -1,0 +1,4 @@
+line_width: 100
+tab_size: 2
+enable_sort: true
+dangle_parens: true

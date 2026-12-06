@@ -1,0 +1,27 @@
+{
+  "format": "formwright.material/1",
+  "name": "Copper patina",
+  "size": 1024,
+  "nodes": [
+    {"id": "input_1", "type": "input", "params": {"default": 0.5, "name": "curvature"}},
+    {"id": "input_2", "type": "input", "params": {"default": 1, "name": "ambient_occlusion"}},
+    {"id": "perlin_noise_3", "type": "perlin_noise", "params": {"octaves": 6, "scale": 4, "seed": 63}},
+    {"id": "perlin_noise_4", "type": "perlin_noise", "params": {"octaves": 3, "scale": 7, "seed": 2}},
+    {"id": "warp_5", "type": "warp", "params": {"intensity": 0.5}, "inputs": {"gradient": "perlin_noise_4", "input": "perlin_noise_3"}},
+    {"id": "invert_6", "type": "invert", "inputs": {"input": "input_2"}},
+    {"id": "blend_7", "type": "blend", "params": {"mode": "add", "opacity": 0.6}, "inputs": {"background": "warp_5", "foreground": "invert_6"}},
+    {"id": "blend_8", "type": "blend", "params": {"mode": "subtract", "opacity": 0.4}, "inputs": {"background": "blend_7", "foreground": "input_1"}},
+    {"id": "histogram_scan_9", "type": "histogram_scan", "params": {"contrast": 0.55, "position": 0.45}, "inputs": {"input": "blend_8"}},
+    {"id": "gradient_map_10", "type": "gradient_map", "params": {"stops": [0, 0.78, 0.45, 0.36, 1, 0.95, 0.64, 0.54]}, "inputs": {"input": "perlin_noise_3"}},
+    {"id": "perlin_noise_11", "type": "perlin_noise", "params": {"octaves": 4, "scale": 24, "seed": 9}},
+    {"id": "gradient_map_12", "type": "gradient_map", "params": {"stops": [0, 0.2, 0.42, 0.36, 1, 0.42, 0.66, 0.56]}, "inputs": {"input": "perlin_noise_11"}},
+    {"id": "blend_13", "type": "blend", "inputs": {"background": "gradient_map_10", "foreground": "gradient_map_12", "mask": "histogram_scan_9"}},
+    {"id": "invert_14", "type": "invert", "inputs": {"input": "histogram_scan_9"}},
+    {"id": "levels_15", "type": "levels", "params": {"out_high": 0.85, "out_low": 0.3}, "inputs": {"input": "histogram_scan_9"}},
+    {"id": "perlin_noise_16", "type": "perlin_noise", "params": {"scale": 40, "seed": 3}},
+    {"id": "blend_17", "type": "blend", "params": {"mode": "overlay", "opacity": 0.4}, "inputs": {"background": "histogram_scan_9", "foreground": "perlin_noise_16"}},
+    {"id": "levels_18", "type": "levels", "params": {"out_high": 0.55, "out_low": 0.45}, "inputs": {"input": "blend_17"}},
+    {"id": "normal_from_height_19", "type": "normal_from_height", "params": {"intensity": 0.01}, "inputs": {"input": "levels_18"}}
+  ],
+  "outputs": {"base_color": "blend_13", "height": "levels_18", "metallic": "invert_14", "normal": "normal_from_height_19", "roughness": "levels_15"}
+}

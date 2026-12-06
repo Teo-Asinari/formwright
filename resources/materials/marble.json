@@ -1,0 +1,27 @@
+{
+  "format": "formwright.material/1",
+  "name": "Marble",
+  "size": 1024,
+  "nodes": [
+    {"id": "perlin_noise_1", "type": "perlin_noise", "params": {"octaves": 6, "scale": 3, "seed": 91}},
+    {"id": "perlin_noise_2", "type": "perlin_noise", "params": {"octaves": 3, "persistence": 0.4, "scale": 2, "seed": 17}},
+    {"id": "perlin_noise_3", "type": "perlin_noise", "params": {"octaves": 3, "scale": 3, "seed": 23}},
+    {"id": "warp_4", "type": "warp", "params": {"intensity": 0.6}, "inputs": {"gradient": "perlin_noise_3", "input": "perlin_noise_2"}},
+    {"id": "math_5", "type": "math", "params": {"op": "subtract", "value": 0.5}, "inputs": {"a": "warp_4"}},
+    {"id": "invert_6", "type": "invert", "inputs": {"input": "warp_4"}},
+    {"id": "math_7", "type": "math", "params": {"op": "subtract", "value": 0.5}, "inputs": {"a": "invert_6"}},
+    {"id": "math_8", "type": "math", "params": {"op": "max"}, "inputs": {"a": "math_5", "b": "math_7"}},
+    {"id": "math_9", "type": "math", "params": {"op": "multiply", "value": 2}, "inputs": {"a": "math_8"}},
+    {"id": "invert_10", "type": "invert", "inputs": {"input": "math_9"}},
+    {"id": "levels_11", "type": "levels", "params": {"gamma": 0.7, "in_high": 1, "in_low": 0.93}, "inputs": {"input": "invert_10"}},
+    {"id": "blur_12", "type": "blur", "params": {"radius": 0.002}, "inputs": {"input": "levels_11"}},
+    {"id": "gradient_map_13", "type": "gradient_map", "params": {"stops": [0, 0.84, 0.83, 0.8, 1, 0.96, 0.95, 0.93]}, "inputs": {"input": "perlin_noise_1"}},
+    {"id": "uniform_14", "type": "uniform", "params": {"color": [0.4, 0.39, 0.4]}},
+    {"id": "blend_15", "type": "blend", "params": {"opacity": 0.85}, "inputs": {"background": "gradient_map_13", "foreground": "uniform_14", "mask": "blur_12"}},
+    {"id": "levels_16", "type": "levels", "params": {"out_high": 0.2, "out_low": 0.08}, "inputs": {"input": "blur_12"}},
+    {"id": "uniform_17", "type": "uniform", "params": {"color": [0]}},
+    {"id": "uniform_18", "type": "uniform", "params": {"color": [0.5]}},
+    {"id": "normal_from_height_19", "type": "normal_from_height", "params": {"intensity": 0}, "inputs": {"input": "uniform_18"}}
+  ],
+  "outputs": {"base_color": "blend_15", "height": "uniform_18", "metallic": "uniform_17", "normal": "normal_from_height_19", "roughness": "levels_16"}
+}

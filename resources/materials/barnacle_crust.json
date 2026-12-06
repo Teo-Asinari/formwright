@@ -1,0 +1,21 @@
+{
+  "format": "formwright.material/1",
+  "name": "Barnacle crust",
+  "size": 1024,
+  "nodes": [
+    {"id": "cells_1", "type": "cells", "params": {"jitter": 1, "mode": "f1", "scale": 16, "seed": 71}},
+    {"id": "invert_2", "type": "invert", "inputs": {"input": "cells_1"}},
+    {"id": "histogram_scan_3", "type": "histogram_scan", "params": {"contrast": 0.9, "position": 0.08}, "inputs": {"input": "invert_2"}},
+    {"id": "perlin_noise_4", "type": "perlin_noise", "params": {"octaves": 3, "scale": 60, "seed": 72}},
+    {"id": "blend_5", "type": "blend", "params": {"mode": "overlay", "opacity": 0.6}, "inputs": {"background": "invert_2", "foreground": "perlin_noise_4"}},
+    {"id": "gradient_map_6", "type": "gradient_map", "params": {"stops": [0.0, 0.12, 0.13, 0.12, 0.5, 0.48, 0.47, 0.42, 1.0, 0.82, 0.8, 0.72]}, "inputs": {"input": "blend_5"}},
+    {"id": "uniform_7", "type": "uniform", "params": {"color": [0.05, 0.06, 0.05]}},
+    {"id": "blend_8", "type": "blend", "inputs": {"background": "gradient_map_6", "foreground": "uniform_7", "mask": "histogram_scan_3"}},
+    {"id": "levels_9", "type": "levels", "params": {"out_high": 0.95, "out_low": 0.7}, "inputs": {"input": "perlin_noise_4"}},
+    {"id": "blend_10", "type": "blend", "params": {"mode": "subtract", "opacity": 0.8}, "inputs": {"background": "invert_2", "foreground": "histogram_scan_3"}},
+    {"id": "blend_11", "type": "blend", "params": {"mode": "overlay", "opacity": 0.2}, "inputs": {"background": "blend_10", "foreground": "perlin_noise_4"}},
+    {"id": "normal_from_height_12", "type": "normal_from_height", "params": {"intensity": 0.025}, "inputs": {"input": "blend_11"}},
+    {"id": "uniform_13", "type": "uniform", "params": {"color": [0.0]}}
+  ],
+  "outputs": {"base_color": "blend_8", "height": "blend_11", "metallic": "uniform_13", "normal": "normal_from_height_12", "roughness": "levels_9"}
+}

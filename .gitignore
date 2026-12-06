@@ -1,0 +1,15 @@
+/build/
+/build-*/
+/.venv/
+__pycache__/
+*.py[cod]
+
+# Worktrees created for background agents
+/.claude/worktrees/
+
+# Windows release staging: the exe and DLLs a staging build copies in, plus
+# session files the viewport writes next to the exe. Builds come from tags.
+/dist/windows-release/
+
+# Splash screen drafts; resources/formwright_splash.png is the one shipped.
+/resources/formwright_splash-v*.png

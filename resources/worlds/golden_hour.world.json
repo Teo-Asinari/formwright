@@ -1,0 +1,12 @@
+{
+  "format": "formwright-world",
+  "version": 1,
+  "notes": "Late afternoon: a low warm sun in a physical sky, scattered cumulus catching it.",
+  "nodes": {
+    "sky": {"type": "sky", "sun_elevation": 12, "sun_azimuth": 60, "dust": 1.5},
+    "cover": {"type": "clouds", "input": "sky", "coverage": 0.45, "softness": 0.25,
+              "scale": 1.2, "brightness": 1.2, "color": [1.0, 0.85, 0.7],
+              "shadow": [0.35, 0.33, 0.4], "sun_elevation": 12, "sun_azimuth": 60},
+    "out": {"type": "output", "input": "cover", "strength": 1.0}
+  }
+}

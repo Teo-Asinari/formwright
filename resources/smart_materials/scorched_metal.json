@@ -1,0 +1,485 @@
+{
+  "format": "formwright.smart_material/1",
+  "name": "Scorched metal",
+  "layers": [
+    {
+      "name": "Steel",
+      "blend": "normal",
+      "opacity": 1.0,
+      "fill": {
+        "format": "formwright.material/1",
+        "name": "Brushed aluminium",
+        "size": 1024,
+        "nodes": [
+          {
+            "id": "white_noise_1",
+            "type": "white_noise",
+            "params": {
+              "scale": 256,
+              "seed": 4
+            }
+          },
+          {
+            "id": "transform_2",
+            "type": "transform",
+            "params": {
+              "scale": [
+                0.02,
+                1
+              ]
+            },
+            "inputs": {
+              "input": "white_noise_1"
+            }
+          },
+          {
+            "id": "perlin_noise_3",
+            "type": "perlin_noise",
+            "params": {
+              "octaves": 3,
+              "scale": 16,
+              "seed": 41
+            }
+          },
+          {
+            "id": "transform_4",
+            "type": "transform",
+            "params": {
+              "scale": [
+                0.05,
+                1
+              ]
+            },
+            "inputs": {
+              "input": "perlin_noise_3"
+            }
+          },
+          {
+            "id": "blend_5",
+            "type": "blend",
+            "params": {
+              "mode": "overlay",
+              "opacity": 0.8
+            },
+            "inputs": {
+              "background": "transform_4",
+              "foreground": "transform_2"
+            }
+          },
+          {
+            "id": "levels_6",
+            "type": "levels",
+            "params": {
+              "in_high": 0.8,
+              "in_low": 0.2
+            },
+            "inputs": {
+              "input": "blend_5"
+            }
+          },
+          {
+            "id": "gradient_map_7",
+            "type": "gradient_map",
+            "params": {
+              "stops": [
+                0,
+                0.72,
+                0.73,
+                0.75,
+                1,
+                0.94,
+                0.94,
+                0.95
+              ]
+            },
+            "inputs": {
+              "input": "levels_6"
+            }
+          },
+          {
+            "id": "uniform_8",
+            "type": "uniform",
+            "params": {
+              "color": [
+                1
+              ]
+            }
+          },
+          {
+            "id": "levels_9",
+            "type": "levels",
+            "params": {
+              "out_high": 0.42,
+              "out_low": 0.2
+            },
+            "inputs": {
+              "input": "levels_6"
+            }
+          },
+          {
+            "id": "levels_10",
+            "type": "levels",
+            "params": {
+              "out_high": 0.53,
+              "out_low": 0.47
+            },
+            "inputs": {
+              "input": "levels_6"
+            }
+          },
+          {
+            "id": "normal_from_height_11",
+            "type": "normal_from_height",
+            "params": {
+              "intensity": 0.006
+            },
+            "inputs": {
+              "input": "levels_10"
+            }
+          }
+        ],
+        "outputs": {
+          "base_color": "gradient_map_7",
+          "height": "levels_10",
+          "metallic": "uniform_8",
+          "normal": "normal_from_height_11",
+          "roughness": "levels_9"
+        }
+      },
+      "fill_scale": 1
+    },
+    {
+      "name": "Heat tint",
+      "blend": "normal",
+      "opacity": 0.5,
+      "fill": {
+        "format": "formwright.material/1",
+        "name": "Heat tint",
+        "size": 64,
+        "nodes": [
+          {
+            "id": "uniform_1",
+            "type": "uniform",
+            "params": {
+              "color": [
+                0.35,
+                0.22,
+                0.42
+              ]
+            }
+          },
+          {
+            "id": "uniform_2",
+            "type": "uniform",
+            "params": {
+              "color": [
+                0.3
+              ]
+            }
+          },
+          {
+            "id": "uniform_3",
+            "type": "uniform",
+            "params": {
+              "color": [
+                1
+              ]
+            }
+          }
+        ],
+        "outputs": {
+          "base_color": "uniform_1",
+          "metallic": "uniform_3",
+          "roughness": "uniform_2"
+        }
+      },
+      "fill_scale": 1,
+      "mask": {
+        "start": 0,
+        "effects": [
+          {
+            "kind": "generator",
+            "label": "thin areas",
+            "generator": {
+              "format": "formwright.material/1",
+              "name": "Thin areas",
+              "size": 512,
+              "nodes": [
+                {
+                  "id": "input_1",
+                  "type": "input",
+                  "params": {
+                    "default": 1,
+                    "name": "thickness"
+                  }
+                },
+                {
+                  "id": "invert_2",
+                  "type": "invert",
+                  "inputs": {
+                    "input": "input_1"
+                  }
+                },
+                {
+                  "id": "histogram_scan_3",
+                  "type": "histogram_scan",
+                  "params": {
+                    "contrast": 0.4,
+                    "position": 0.3
+                  },
+                  "inputs": {
+                    "input": "invert_2"
+                  }
+                }
+              ],
+              "outputs": {
+                "mask": "histogram_scan_3"
+              }
+            },
+            "opacity": 0.6
+          },
+          {
+            "kind": "generator",
+            "label": "grunge",
+            "generator": {
+              "format": "formwright.material/1",
+              "name": "Grunge",
+              "size": 512,
+              "nodes": [
+                {
+                  "id": "perlin_noise_1",
+                  "type": "perlin_noise",
+                  "params": {
+                    "octaves": 7,
+                    "persistence": 0.6,
+                    "scale": 5,
+                    "seed": 23
+                  }
+                },
+                {
+                  "id": "cells_2",
+                  "type": "cells",
+                  "params": {
+                    "mode": "f1",
+                    "scale": 24,
+                    "seed": 5
+                  }
+                },
+                {
+                  "id": "blend_3",
+                  "type": "blend",
+                  "params": {
+                    "mode": "overlay",
+                    "opacity": 0.6
+                  },
+                  "inputs": {
+                    "background": "perlin_noise_1",
+                    "foreground": "cells_2"
+                  }
+                },
+                {
+                  "id": "histogram_scan_4",
+                  "type": "histogram_scan",
+                  "params": {
+                    "contrast": 0.6,
+                    "position": 0.45
+                  },
+                  "inputs": {
+                    "input": "blend_3"
+                  }
+                }
+              ],
+              "outputs": {
+                "mask": "histogram_scan_4"
+              }
+            },
+            "op": "multiply"
+          },
+          {
+            "kind": "paint",
+            "label": "touch-ups"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Soot",
+      "blend": "normal",
+      "opacity": 0.85,
+      "fill": {
+        "format": "formwright.material/1",
+        "name": "Soot",
+        "size": 64,
+        "nodes": [
+          {
+            "id": "uniform_1",
+            "type": "uniform",
+            "params": {
+              "color": [
+                0.03,
+                0.03,
+                0.03
+              ]
+            }
+          },
+          {
+            "id": "uniform_2",
+            "type": "uniform",
+            "params": {
+              "color": [
+                0.9
+              ]
+            }
+          },
+          {
+            "id": "uniform_3",
+            "type": "uniform",
+            "params": {
+              "color": [
+                0
+              ]
+            }
+          }
+        ],
+        "outputs": {
+          "base_color": "uniform_1",
+          "metallic": "uniform_3",
+          "roughness": "uniform_2"
+        }
+      },
+      "fill_scale": 1,
+      "mask": {
+        "start": 0,
+        "effects": [
+          {
+            "kind": "generator",
+            "label": "grunge",
+            "generator": {
+              "format": "formwright.material/1",
+              "name": "Grunge",
+              "size": 512,
+              "nodes": [
+                {
+                  "id": "perlin_noise_1",
+                  "type": "perlin_noise",
+                  "params": {
+                    "octaves": 7,
+                    "persistence": 0.6,
+                    "scale": 5,
+                    "seed": 23
+                  }
+                },
+                {
+                  "id": "cells_2",
+                  "type": "cells",
+                  "params": {
+                    "mode": "f1",
+                    "scale": 24,
+                    "seed": 5
+                  }
+                },
+                {
+                  "id": "blend_3",
+                  "type": "blend",
+                  "params": {
+                    "mode": "overlay",
+                    "opacity": 0.6
+                  },
+                  "inputs": {
+                    "background": "perlin_noise_1",
+                    "foreground": "cells_2"
+                  }
+                },
+                {
+                  "id": "histogram_scan_4",
+                  "type": "histogram_scan",
+                  "params": {
+                    "contrast": 0.6,
+                    "position": 0.45
+                  },
+                  "inputs": {
+                    "input": "blend_3"
+                  }
+                }
+              ],
+              "outputs": {
+                "mask": "histogram_scan_4"
+              }
+            }
+          },
+          {
+            "kind": "generator",
+            "label": "cavity dirt",
+            "generator": {
+              "format": "formwright.material/1",
+              "name": "Cavity dirt",
+              "size": 512,
+              "nodes": [
+                {
+                  "id": "input_1",
+                  "type": "input",
+                  "params": {
+                    "default": 1,
+                    "name": "ambient_occlusion"
+                  }
+                },
+                {
+                  "id": "input_2",
+                  "type": "input",
+                  "params": {
+                    "default": 0.5,
+                    "name": "curvature"
+                  }
+                },
+                {
+                  "id": "invert_3",
+                  "type": "invert",
+                  "inputs": {
+                    "input": "input_2"
+                  }
+                },
+                {
+                  "id": "invert_4",
+                  "type": "invert",
+                  "inputs": {
+                    "input": "input_1"
+                  }
+                },
+                {
+                  "id": "blend_5",
+                  "type": "blend",
+                  "params": {
+                    "mode": "lighten"
+                  },
+                  "inputs": {
+                    "background": "invert_4",
+                    "foreground": "invert_3"
+                  }
+                },
+                {
+                  "id": "histogram_scan_6",
+                  "type": "histogram_scan",
+                  "params": {
+                    "contrast": 0.5,
+                    "position": 0.3
+                  },
+                  "inputs": {
+                    "input": "blend_5"
+                  }
+                }
+              ],
+              "outputs": {
+                "mask": "histogram_scan_6"
+              }
+            },
+            "op": "max"
+          },
+          {
+            "kind": "paint",
+            "label": "touch-ups"
+          }
+        ]
+      }
+    }
+  ]
+}

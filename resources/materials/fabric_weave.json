@@ -1,0 +1,20 @@
+{
+  "format": "formwright.material/1",
+  "name": "Fabric weave",
+  "size": 1024,
+  "nodes": [
+    {"id": "gradient_1", "type": "gradient", "params": {"angle": 0, "mode": "mirror"}},
+    {"id": "transform_2", "type": "transform", "params": {"tiles": 24}, "inputs": {"input": "gradient_1"}},
+    {"id": "gradient_3", "type": "gradient", "params": {"angle": 90, "mode": "mirror"}},
+    {"id": "transform_4", "type": "transform", "params": {"tiles": 24}, "inputs": {"input": "gradient_3"}},
+    {"id": "checker_5", "type": "checker", "params": {"tiles": 24}},
+    {"id": "blend_6", "type": "blend", "inputs": {"background": "transform_4", "foreground": "transform_2", "mask": "checker_5"}},
+    {"id": "white_noise_7", "type": "white_noise", "params": {"scale": 512, "seed": 8}},
+    {"id": "blend_8", "type": "blend", "params": {"mode": "overlay", "opacity": 0.2}, "inputs": {"background": "blend_6", "foreground": "white_noise_7"}},
+    {"id": "gradient_map_9", "type": "gradient_map", "params": {"stops": [0, 0.1, 0.16, 0.3, 1, 0.24, 0.34, 0.56]}, "inputs": {"input": "blend_8"}},
+    {"id": "uniform_10", "type": "uniform", "params": {"color": [0.92]}},
+    {"id": "uniform_11", "type": "uniform", "params": {"color": [0]}},
+    {"id": "normal_from_height_12", "type": "normal_from_height", "params": {"intensity": 0.006}, "inputs": {"input": "blend_8"}}
+  ],
+  "outputs": {"base_color": "gradient_map_9", "height": "blend_8", "metallic": "uniform_11", "normal": "normal_from_height_12", "roughness": "uniform_10"}
+}

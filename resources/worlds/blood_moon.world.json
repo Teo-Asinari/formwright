@@ -1,0 +1,25 @@
+{
+  "format": "formwright-world",
+  "version": 1,
+  "notes": "After Bloodborne's blood moon: a huge pale moon behind black cloud banks whose edges burn crimson in its light, a near-black red sky, rust haze on the horizon.",
+  "nodes": {
+    "night": {"type": "gradient", "zenith": [0.003, 0.0006, 0.0006],
+              "horizon": [0.05, 0.008, 0.005], "ground": [0.003, 0.0015, 0.0015],
+              "sharpness": 0.4},
+    "stars": {"type": "stars", "input": "night", "density": 0.002, "brightness": 1.0},
+    "moon": {"type": "moon", "input": "stars", "elevation": 28, "azimuth": 0,
+             "size": 22, "intensity": 4.0, "texture": 0.6,
+             "color": [1.0, 0.56, 0.42], "glow": 0.8, "halo_size": 38,
+             "halo_color": [1.0, 0.06, 0.02]},
+    "clouds": {"type": "cloud_volume", "input": "moon", "coverage": 0.45, "contrast": 2.5,
+               "density": 0.08, "base": 1200, "top": 3500, "scale": 2800,
+               "billow": 0, "warp": 0.4, "detail": 5, "brightness": 0.2,
+               "sun_elevation": 28, "sun_azimuth": 0,
+               "sun_color": [1.0, 0.18, 0.08], "ambient": [0.008, 0.0015, 0.001],
+               "absorb": 0.5, "forward": 0.85, "distance": 22000},
+    "haze": {"type": "haze", "input": "clouds", "color": [0.07, 0.01, 0.006],
+             "amount": 0.55, "height": 0.07, "glow": 0.6,
+             "light_elevation": 28, "light_azimuth": 0},
+    "out": {"type": "output", "input": "haze"}
+  }
+}

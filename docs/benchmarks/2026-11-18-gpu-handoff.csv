@@ -1,0 +1,37 @@
+trial,handoff,case,ms_per_sample
+0,blocking,one per dispatch,7.09518
+0,blocking,batched by 8,5.81441
+0,blocking,0 bounces,5.25928
+0,blocking,1 bounces,5.71675
+0,blocking,2 bounces,5.80425
+0,blocking,4 bounces,5.81646
+0,semaphores,one per dispatch,6.78837
+0,semaphores,batched by 8,5.80309
+0,semaphores,0 bounces,5.1969
+0,semaphores,1 bounces,5.72856
+0,semaphores,2 bounces,5.77189
+0,semaphores,4 bounces,5.72555
+1,blocking,one per dispatch,6.98123
+1,blocking,batched by 8,5.73024
+1,blocking,0 bounces,5.25934
+1,blocking,1 bounces,5.78877
+1,blocking,2 bounces,5.80551
+1,blocking,4 bounces,5.75265
+1,semaphores,one per dispatch,6.72635
+1,semaphores,batched by 8,5.8254
+1,semaphores,0 bounces,5.26746
+1,semaphores,1 bounces,5.73344
+1,semaphores,2 bounces,5.82626
+1,semaphores,4 bounces,5.82788
+2,blocking,one per dispatch,6.99065
+2,blocking,batched by 8,5.78189
+2,blocking,0 bounces,5.4206
+2,blocking,1 bounces,5.82283
+2,blocking,2 bounces,5.82122
+2,blocking,4 bounces,5.78574
+2,semaphores,one per dispatch,6.80639
+2,semaphores,batched by 8,5.73603
+2,semaphores,0 bounces,5.29577
+2,semaphores,1 bounces,5.80334
+2,semaphores,2 bounces,5.72379
+2,semaphores,4 bounces,5.88868

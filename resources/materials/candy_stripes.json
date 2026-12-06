@@ -1,0 +1,21 @@
+{
+  "format": "formwright.material/1",
+  "name": "Candy stripes",
+  "size": 1024,
+  "nodes": [
+    {"id": "gradient_1", "type": "gradient", "params": {"angle": 0, "mode": "linear"}},
+    {"id": "transform_2", "type": "transform", "params": {"tiles": 6}, "inputs": {"input": "gradient_1"}},
+    {"id": "gradient_3", "type": "gradient", "params": {"angle": 90, "mode": "linear"}},
+    {"id": "directional_warp_4", "type": "directional_warp", "params": {"angle": 0, "intensity": 0.16666666666666666}, "inputs": {"input": "transform_2", "intensity_map": "gradient_3"}},
+    {"id": "threshold_5", "type": "threshold", "params": {"value": 0.5}, "inputs": {"input": "directional_warp_4"}},
+    {"id": "uniform_6", "type": "uniform", "params": {"color": [0.96, 0.94, 0.92]}},
+    {"id": "uniform_7", "type": "uniform", "params": {"color": [0.88, 0.06, 0.16]}},
+    {"id": "blend_8", "type": "blend", "inputs": {"background": "uniform_7", "foreground": "uniform_6", "mask": "threshold_5"}},
+    {"id": "uniform_9", "type": "uniform", "params": {"color": [0.12]}},
+    {"id": "blur_10", "type": "blur", "params": {"radius": 0.004}, "inputs": {"input": "threshold_5"}},
+    {"id": "levels_11", "type": "levels", "params": {"out_high": 0.52, "out_low": 0.5}, "inputs": {"input": "blur_10"}},
+    {"id": "normal_from_height_12", "type": "normal_from_height", "params": {"intensity": 0.003}, "inputs": {"input": "levels_11"}},
+    {"id": "uniform_13", "type": "uniform", "params": {"color": [0.0]}}
+  ],
+  "outputs": {"base_color": "blend_8", "height": "levels_11", "metallic": "uniform_13", "normal": "normal_from_height_12", "roughness": "uniform_9"}
+}

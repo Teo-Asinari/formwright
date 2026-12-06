@@ -1,0 +1,15 @@
+{
+  "format": "formwright.material/1",
+  "name": "Rubber",
+  "size": 512,
+  "nodes": [
+    {"id": "perlin_noise_1", "type": "perlin_noise", "params": {"octaves": 4, "scale": 8, "seed": 181}},
+    {"id": "gradient_map_2", "type": "gradient_map", "params": {"stops": [0, 0.06, 0.06, 0.06, 1, 0.11, 0.11, 0.11]}, "inputs": {"input": "perlin_noise_1"}},
+    {"id": "levels_3", "type": "levels", "params": {"out_high": 0.78, "out_low": 0.62}, "inputs": {"input": "perlin_noise_1"}},
+    {"id": "uniform_4", "type": "uniform", "params": {"color": [0]}},
+    {"id": "white_noise_5", "type": "white_noise", "params": {"scale": 512, "seed": 3}},
+    {"id": "levels_6", "type": "levels", "params": {"out_high": 0.51, "out_low": 0.49}, "inputs": {"input": "white_noise_5"}},
+    {"id": "normal_from_height_7", "type": "normal_from_height", "params": {"intensity": 0.003}, "inputs": {"input": "levels_6"}}
+  ],
+  "outputs": {"base_color": "gradient_map_2", "height": "levels_6", "metallic": "uniform_4", "normal": "normal_from_height_7", "roughness": "levels_3"}
+}

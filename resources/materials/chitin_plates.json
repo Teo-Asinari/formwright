@@ -1,0 +1,26 @@
+{
+  "format": "formwright.material/1",
+  "name": "Chitin plates",
+  "size": 1024,
+  "nodes": [
+    {"id": "cells_1", "type": "cells", "params": {"jitter": 0.85, "mode": "f2_f1", "scale": 7, "seed": 51}},
+    {"id": "histogram_scan_2", "type": "histogram_scan", "params": {"contrast": 0.85, "position": 0.88}, "inputs": {"input": "cells_1"}},
+    {"id": "cells_3", "type": "cells", "params": {"jitter": 0.85, "mode": "f1", "scale": 7, "seed": 51}},
+    {"id": "invert_4", "type": "invert", "inputs": {"input": "cells_3"}},
+    {"id": "cells_5", "type": "cells", "params": {"jitter": 0.85, "mode": "value", "scale": 7, "seed": 51}},
+    {"id": "perlin_noise_6", "type": "perlin_noise", "params": {"octaves": 3, "scale": 40, "seed": 52}},
+    {"id": "blend_7", "type": "blend", "params": {"mode": "overlay", "opacity": 0.4}, "inputs": {"background": "cells_5", "foreground": "perlin_noise_6"}},
+    {"id": "gradient_map_8", "type": "gradient_map", "params": {"stops": [0.0, 0.1, 0.04, 0.03, 0.5, 0.28, 0.1, 0.06, 1.0, 0.45, 0.22, 0.1]}, "inputs": {"input": "blend_7"}},
+    {"id": "uniform_9", "type": "uniform", "params": {"color": [0.03, 0.02, 0.02]}},
+    {"id": "invert_10", "type": "invert", "inputs": {"input": "histogram_scan_2"}},
+    {"id": "blend_11", "type": "blend", "inputs": {"background": "gradient_map_8", "foreground": "uniform_9", "mask": "invert_10"}},
+    {"id": "uniform_12", "type": "uniform", "params": {"color": [0.7]}},
+    {"id": "levels_13", "type": "levels", "params": {"out_high": 0.22, "out_low": 0.1}, "inputs": {"input": "perlin_noise_6"}},
+    {"id": "invert_14", "type": "invert", "inputs": {"input": "histogram_scan_2"}},
+    {"id": "blend_15", "type": "blend", "inputs": {"background": "levels_13", "foreground": "uniform_12", "mask": "invert_14"}},
+    {"id": "blend_16", "type": "blend", "params": {"mode": "multiply"}, "inputs": {"background": "histogram_scan_2", "foreground": "invert_4"}},
+    {"id": "normal_from_height_17", "type": "normal_from_height", "params": {"intensity": 0.02}, "inputs": {"input": "blend_16"}},
+    {"id": "uniform_18", "type": "uniform", "params": {"color": [0.0]}}
+  ],
+  "outputs": {"base_color": "blend_11", "height": "blend_16", "metallic": "uniform_18", "normal": "normal_from_height_17", "roughness": "blend_15"}
+}

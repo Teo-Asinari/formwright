@@ -1,0 +1,454 @@
+{
+  "format": "formwright.smart_material/1",
+  "name": "Mossy stone",
+  "layers": [
+    {
+      "name": "Stone",
+      "blend": "normal",
+      "opacity": 1.0,
+      "fill": {
+        "format": "formwright.material/1",
+        "name": "Cobblestone",
+        "size": 1024,
+        "nodes": [
+          {
+            "id": "cells_1",
+            "type": "cells",
+            "params": {
+              "edge_width": 0.12,
+              "jitter": 0.8,
+              "mode": "edges",
+              "scale": 7,
+              "seed": 81
+            }
+          },
+          {
+            "id": "cells_2",
+            "type": "cells",
+            "params": {
+              "jitter": 0.8,
+              "mode": "value",
+              "scale": 7,
+              "seed": 81
+            }
+          },
+          {
+            "id": "perlin_noise_3",
+            "type": "perlin_noise",
+            "params": {
+              "octaves": 5,
+              "scale": 28,
+              "seed": 4
+            }
+          },
+          {
+            "id": "invert_4",
+            "type": "invert",
+            "inputs": {
+              "input": "cells_1"
+            }
+          },
+          {
+            "id": "histogram_scan_5",
+            "type": "histogram_scan",
+            "params": {
+              "contrast": 0.8,
+              "position": 0.5
+            },
+            "inputs": {
+              "input": "invert_4"
+            }
+          },
+          {
+            "id": "blur_6",
+            "type": "blur",
+            "params": {
+              "radius": 0.02
+            },
+            "inputs": {
+              "input": "histogram_scan_5"
+            }
+          },
+          {
+            "id": "blend_7",
+            "type": "blend",
+            "params": {
+              "mode": "overlay",
+              "opacity": 0.35
+            },
+            "inputs": {
+              "background": "blur_6",
+              "foreground": "perlin_noise_3"
+            }
+          },
+          {
+            "id": "gradient_map_8",
+            "type": "gradient_map",
+            "params": {
+              "stops": [
+                0,
+                0.33,
+                0.31,
+                0.29,
+                0.5,
+                0.45,
+                0.42,
+                0.38,
+                1,
+                0.56,
+                0.52,
+                0.46
+              ]
+            },
+            "inputs": {
+              "input": "cells_2"
+            }
+          },
+          {
+            "id": "blend_9",
+            "type": "blend",
+            "params": {
+              "mode": "soft_light",
+              "opacity": 0.6
+            },
+            "inputs": {
+              "background": "gradient_map_8",
+              "foreground": "perlin_noise_3"
+            }
+          },
+          {
+            "id": "uniform_10",
+            "type": "uniform",
+            "params": {
+              "color": [
+                0.17,
+                0.14,
+                0.11
+              ]
+            }
+          },
+          {
+            "id": "ambient_occlusion_11",
+            "type": "ambient_occlusion",
+            "params": {
+              "radius": 0.03
+            },
+            "inputs": {
+              "input": "blend_7"
+            }
+          },
+          {
+            "id": "blend_12",
+            "type": "blend",
+            "inputs": {
+              "background": "uniform_10",
+              "foreground": "blend_9",
+              "mask": "histogram_scan_5"
+            }
+          },
+          {
+            "id": "blend_13",
+            "type": "blend",
+            "params": {
+              "mode": "multiply",
+              "opacity": 0.5
+            },
+            "inputs": {
+              "background": "blend_12",
+              "foreground": "ambient_occlusion_11"
+            }
+          },
+          {
+            "id": "invert_14",
+            "type": "invert",
+            "inputs": {
+              "input": "histogram_scan_5"
+            }
+          },
+          {
+            "id": "levels_15",
+            "type": "levels",
+            "params": {
+              "out_high": 0.95,
+              "out_low": 0.7
+            },
+            "inputs": {
+              "input": "invert_14"
+            }
+          },
+          {
+            "id": "uniform_16",
+            "type": "uniform",
+            "params": {
+              "color": [
+                0
+              ]
+            }
+          },
+          {
+            "id": "normal_from_height_17",
+            "type": "normal_from_height",
+            "params": {
+              "intensity": 0.02
+            },
+            "inputs": {
+              "input": "blend_7"
+            }
+          }
+        ],
+        "outputs": {
+          "ambient_occlusion": "ambient_occlusion_11",
+          "base_color": "blend_13",
+          "height": "blend_7",
+          "metallic": "uniform_16",
+          "normal": "normal_from_height_17",
+          "roughness": "levels_15"
+        }
+      },
+      "fill_scale": 1
+    },
+    {
+      "name": "Moss",
+      "blend": "normal",
+      "opacity": 1.0,
+      "fill": {
+        "format": "formwright.material/1",
+        "name": "Moss",
+        "size": 64,
+        "nodes": [
+          {
+            "id": "uniform_1",
+            "type": "uniform",
+            "params": {
+              "color": [
+                0.18,
+                0.3,
+                0.08
+              ]
+            }
+          },
+          {
+            "id": "uniform_2",
+            "type": "uniform",
+            "params": {
+              "color": [
+                0.95
+              ]
+            }
+          },
+          {
+            "id": "uniform_3",
+            "type": "uniform",
+            "params": {
+              "color": [
+                0
+              ]
+            }
+          }
+        ],
+        "outputs": {
+          "base_color": "uniform_1",
+          "metallic": "uniform_3",
+          "roughness": "uniform_2"
+        }
+      },
+      "fill_scale": 1,
+      "mask": {
+        "start": 0,
+        "effects": [
+          {
+            "kind": "generator",
+            "label": "grunge",
+            "generator": {
+              "format": "formwright.material/1",
+              "name": "Grunge",
+              "size": 512,
+              "nodes": [
+                {
+                  "id": "perlin_noise_1",
+                  "type": "perlin_noise",
+                  "params": {
+                    "octaves": 7,
+                    "persistence": 0.6,
+                    "scale": 5,
+                    "seed": 23
+                  }
+                },
+                {
+                  "id": "cells_2",
+                  "type": "cells",
+                  "params": {
+                    "mode": "f1",
+                    "scale": 24,
+                    "seed": 5
+                  }
+                },
+                {
+                  "id": "blend_3",
+                  "type": "blend",
+                  "params": {
+                    "mode": "overlay",
+                    "opacity": 0.6
+                  },
+                  "inputs": {
+                    "background": "perlin_noise_1",
+                    "foreground": "cells_2"
+                  }
+                },
+                {
+                  "id": "histogram_scan_4",
+                  "type": "histogram_scan",
+                  "params": {
+                    "contrast": 0.6,
+                    "position": 0.45
+                  },
+                  "inputs": {
+                    "input": "blend_3"
+                  }
+                }
+              ],
+              "outputs": {
+                "mask": "histogram_scan_4"
+              }
+            },
+            "opacity": 0.8
+          },
+          {
+            "kind": "generator",
+            "label": "cavity dirt",
+            "generator": {
+              "format": "formwright.material/1",
+              "name": "Cavity dirt",
+              "size": 512,
+              "nodes": [
+                {
+                  "id": "input_1",
+                  "type": "input",
+                  "params": {
+                    "default": 1,
+                    "name": "ambient_occlusion"
+                  }
+                },
+                {
+                  "id": "input_2",
+                  "type": "input",
+                  "params": {
+                    "default": 0.5,
+                    "name": "curvature"
+                  }
+                },
+                {
+                  "id": "invert_3",
+                  "type": "invert",
+                  "inputs": {
+                    "input": "input_2"
+                  }
+                },
+                {
+                  "id": "invert_4",
+                  "type": "invert",
+                  "inputs": {
+                    "input": "input_1"
+                  }
+                },
+                {
+                  "id": "blend_5",
+                  "type": "blend",
+                  "params": {
+                    "mode": "lighten"
+                  },
+                  "inputs": {
+                    "background": "invert_4",
+                    "foreground": "invert_3"
+                  }
+                },
+                {
+                  "id": "histogram_scan_6",
+                  "type": "histogram_scan",
+                  "params": {
+                    "contrast": 0.5,
+                    "position": 0.3
+                  },
+                  "inputs": {
+                    "input": "blend_5"
+                  }
+                }
+              ],
+              "outputs": {
+                "mask": "histogram_scan_6"
+              }
+            },
+            "op": "max"
+          },
+          {
+            "kind": "generator",
+            "label": "top-down dust",
+            "generator": {
+              "format": "formwright.material/1",
+              "name": "Top-down dust",
+              "size": 512,
+              "nodes": [
+                {
+                  "id": "input_1",
+                  "type": "input",
+                  "params": {
+                    "default": 0.5,
+                    "name": "world_normal"
+                  }
+                },
+                {
+                  "id": "channel_2",
+                  "type": "channel",
+                  "params": {
+                    "channel": 1
+                  },
+                  "inputs": {
+                    "input": "input_1"
+                  }
+                },
+                {
+                  "id": "perlin_noise_3",
+                  "type": "perlin_noise",
+                  "params": {
+                    "scale": 12
+                  }
+                },
+                {
+                  "id": "levels_4",
+                  "type": "levels",
+                  "params": {
+                    "in_high": 1,
+                    "in_low": 0.75
+                  },
+                  "inputs": {
+                    "input": "channel_2"
+                  }
+                },
+                {
+                  "id": "blend_5",
+                  "type": "blend",
+                  "params": {
+                    "mode": "multiply",
+                    "opacity": 0.5
+                  },
+                  "inputs": {
+                    "background": "levels_4",
+                    "foreground": "perlin_noise_3"
+                  }
+                }
+              ],
+              "outputs": {
+                "mask": "blend_5"
+              }
+            },
+            "op": "max"
+          },
+          {
+            "kind": "paint",
+            "label": "touch-ups"
+          }
+        ]
+      }
+    }
+  ]
+}

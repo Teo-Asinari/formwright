@@ -1,0 +1,31 @@
+# Joins GLSL files into one C++ string for #include, as adjacent raw string
+# literals: MSVC rejects a single literal over 16 KB.
+#   cmake -DOUTPUT=<file.inc> -DINPUTS=<a.glsl,b.glsl,...> -P embed_glsl.cmake
+string(REPLACE "," ";" INPUTS "${INPUTS}")
+set(text "// Generated from src/shaders by cmake/embed_glsl.cmake. Do not edit.\n")
+foreach(input IN LISTS INPUTS)
+  file(READ "${input}" source)
+  string(LENGTH "${source}" length)
+  set(at 0)
+  while(at LESS length)
+    math(EXPR remaining "${length} - ${at}")
+    set(take 12000)
+    if(remaining LESS take)
+      set(take ${remaining})
+    else()
+      # End the piece at a newline, so no token is split across literals
+      # (adjacent literals join exactly, but this keeps them readable).
+      string(SUBSTRING "${source}" ${at} ${take} piece)
+      string(FIND "${piece}" "\n" newline REVERSE)
+      if(newline GREATER 0)
+        math(EXPR take "${newline} + 1")
+      endif()
+    endif()
+    string(SUBSTRING "${source}" ${at} ${take} piece)
+    string(APPEND text "R\"GLSL(${piece})GLSL\"\n")
+    math(EXPR at "${at} + ${take}")
+  endwhile()
+endforeach()
+file(WRITE "${OUTPUT}.tmp" "${text}")
+file(COPY_FILE "${OUTPUT}.tmp" "${OUTPUT}" ONLY_IF_DIFFERENT)
+file(REMOVE "${OUTPUT}.tmp")

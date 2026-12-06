@@ -1,0 +1,30 @@
+{
+  "format": "formwright-world",
+  "version": 1,
+  "nodes": {
+    "air": {"type": "gradient", "zenith": [0.004, 0.003, 0.006],
+            "horizon": [0.04, 0.012, 0.01], "ground": [0.002, 0.002, 0.002]},
+    "to_moon": {"type": "angle", "elevation": 28, "azimuth": 0},
+    "near": {"type": "map_range", "input": "to_moon", "from_min": 0,
+             "from_max": 45, "to_min": 1, "to_max": 0},
+    "falloff": {"type": "math", "op": "power", "a": "near", "b": 3},
+    "glow": {"type": "math", "op": "multiply", "a": "falloff",
+             "b": [0.6, 0.05, 0.02]},
+    "lit": {"type": "mix", "a": "air", "b": "glow", "blend": "add"},
+    "moon": {"type": "moon", "input": "lit", "elevation": 28, "azimuth": 0,
+             "size": 22, "intensity": 2.5, "texture": 0.8,
+             "color": [1.0, 0.6, 0.45], "glow": 0.2, "halo_size": 10},
+    "ceiling": {"type": "plane", "height": 1},
+    "patches": {"type": "noise", "vector": "ceiling", "scale": 0.8,
+                "detail": 4, "seed": 7},
+    "cover": {"type": "map_range", "input": "patches", "from_min": 0.35,
+              "from_max": 0.65, "to_min": 0.25, "to_max": 0.6},
+    "clouds": {"type": "cloud_volume", "input": "moon", "coverage": "cover",
+               "contrast": 2.5, "billow": 0, "density": 0.08,
+               "base": 1200, "top": 3500, "scale": 2800,
+               "sun_elevation": 28, "sun_azimuth": 0,
+               "sun_color": [1.0, 0.25, 0.1], "ambient": [0.006, 0.004, 0.005],
+               "brightness": 0.2, "forward": 0.85, "distance": 22000},
+    "out": {"type": "output", "input": "clouds"}
+  }
+}

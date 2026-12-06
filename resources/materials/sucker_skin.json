@@ -1,0 +1,23 @@
+{
+  "format": "formwright.material/1",
+  "name": "Sucker skin",
+  "size": 1024,
+  "nodes": [
+    {"id": "perlin_noise_1", "type": "perlin_noise", "params": {"octaves": 5, "scale": 5, "seed": 61}},
+    {"id": "cells_2", "type": "cells", "params": {"jitter": 0.6, "mode": "f1", "scale": 9, "seed": 62}},
+    {"id": "invert_3", "type": "invert", "inputs": {"input": "cells_2"}},
+    {"id": "histogram_scan_4", "type": "histogram_scan", "params": {"contrast": 0.9, "position": 0.32}, "inputs": {"input": "invert_3"}},
+    {"id": "invert_5", "type": "invert", "inputs": {"input": "cells_2"}},
+    {"id": "histogram_scan_6", "type": "histogram_scan", "params": {"contrast": 0.9, "position": 0.12}, "inputs": {"input": "invert_5"}},
+    {"id": "gradient_map_7", "type": "gradient_map", "params": {"stops": [0.0, 0.22, 0.08, 0.26, 0.6, 0.42, 0.16, 0.4, 1.0, 0.55, 0.26, 0.48]}, "inputs": {"input": "perlin_noise_1"}},
+    {"id": "uniform_8", "type": "uniform", "params": {"color": [0.86, 0.52, 0.58]}},
+    {"id": "blend_9", "type": "blend", "inputs": {"background": "gradient_map_7", "foreground": "uniform_8", "mask": "histogram_scan_4"}},
+    {"id": "uniform_10", "type": "uniform", "params": {"color": [0.3, 0.06, 0.12]}},
+    {"id": "blend_11", "type": "blend", "inputs": {"background": "blend_9", "foreground": "uniform_10", "mask": "histogram_scan_6"}},
+    {"id": "levels_12", "type": "levels", "params": {"out_high": 0.35, "out_low": 0.2}, "inputs": {"input": "perlin_noise_1"}},
+    {"id": "blend_13", "type": "blend", "params": {"mode": "subtract", "opacity": 0.9}, "inputs": {"background": "histogram_scan_4", "foreground": "histogram_scan_6"}},
+    {"id": "normal_from_height_14", "type": "normal_from_height", "params": {"intensity": 0.02}, "inputs": {"input": "blend_13"}},
+    {"id": "uniform_15", "type": "uniform", "params": {"color": [0.0]}}
+  ],
+  "outputs": {"base_color": "blend_11", "height": "blend_13", "metallic": "uniform_15", "normal": "normal_from_height_14", "roughness": "levels_12"}
+}

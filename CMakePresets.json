@@ -1,0 +1,82 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": { "major": 3, "minor": 22, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": {
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "BUILD_TESTING": "ON",
+        "FORMWRIGHT_WARNINGS_AS_ERRORS": "ON"
+      }
+    },
+    {
+      "name": "dev",
+      "inherits": "base",
+      "displayName": "Developer debug build",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
+    },
+    {
+      "name": "release",
+      "inherits": "base",
+      "displayName": "Release build",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+    },
+    {
+      "name": "asan",
+      "inherits": "dev",
+      "displayName": "Address and undefined behavior sanitizers",
+      "cacheVariables": { "FORMWRIGHT_ENABLE_ASAN_UBSAN": "ON" }
+    },
+    {
+      "name": "tsan",
+      "inherits": "dev",
+      "displayName": "Thread sanitizer (supported Unix compilers)",
+      "cacheVariables": { "FORMWRIGHT_ENABLE_TSAN": "ON" }
+    },
+    {
+      "name": "windows-base",
+      "hidden": true,
+      "generator": "Ninja Multi-Config",
+      "architecture": { "value": "x64", "strategy": "external" },
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "toolchainFile": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
+      "cacheVariables": {
+        "BUILD_TESTING": "ON",
+        "FORMWRIGHT_WARNINGS_AS_ERRORS": "ON",
+        "FORMWRIGHT_BUILD_VIEWPORT": "ON"
+      }
+    },
+    {
+      "name": "windows-dev",
+      "inherits": "windows-base",
+      "displayName": "Windows MSVC developer build (console diagnostics)",
+      "cacheVariables": { "FORMWRIGHT_WINDOWS_VIEWPORT_CONSOLE": "ON" }
+    },
+    {
+      "name": "windows-release",
+      "inherits": "windows-base",
+      "displayName": "Windows MSVC release GUI build",
+      "cacheVariables": { "FORMWRIGHT_WINDOWS_VIEWPORT_CONSOLE": "OFF" }
+    }
+  ],
+  "buildPresets": [
+    { "name": "dev", "configurePreset": "dev" },
+    { "name": "release", "configurePreset": "release" },
+    { "name": "asan", "configurePreset": "asan" },
+    { "name": "tsan", "configurePreset": "tsan" },
+    { "name": "windows-dev", "configurePreset": "windows-dev", "configuration": "Debug" },
+    { "name": "windows-release", "configurePreset": "windows-release", "configuration": "Release" }
+  ],
+  "testPresets": [
+    { "name": "dev", "configurePreset": "dev", "output": { "outputOnFailure": true } },
+    { "name": "release", "configurePreset": "release", "output": { "outputOnFailure": true } },
+    { "name": "asan", "configurePreset": "asan", "output": { "outputOnFailure": true } },
+    { "name": "tsan", "configurePreset": "tsan", "output": { "outputOnFailure": true } },
+    { "name": "windows-dev", "configurePreset": "windows-dev", "configuration": "Debug", "output": { "outputOnFailure": true } },
+    { "name": "windows-release", "configurePreset": "windows-release", "configuration": "Release", "output": { "outputOnFailure": true } }
+  ]
+}

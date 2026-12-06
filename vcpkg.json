@@ -1,0 +1,27 @@
+{
+  "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
+  "name": "formwright",
+  "version-string": "0.4.0",
+  "dependencies": [
+    "openexr",
+    "opencolorio",
+    "glew",
+    "sdl2",
+    "freetype",
+    {
+      "name": "vulkan-headers",
+      "platform": "windows"
+    },
+    {
+      "name": "volk",
+      "platform": "windows"
+    },
+    {
+      "name": "glslang",
+      "features": [
+        "tools"
+      ],
+      "platform": "windows"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "format": "formwright.material/1",
+  "name": "Slime",
+  "size": 1024,
+  "nodes": [
+    {"id": "perlin_noise_1", "type": "perlin_noise", "params": {"octaves": 5, "scale": 4, "seed": 81}},
+    {"id": "perlin_noise_2", "type": "perlin_noise", "params": {"octaves": 2, "scale": 2, "seed": 82}},
+    {"id": "directional_warp_3", "type": "directional_warp", "params": {"angle": 90, "intensity": 0.12}, "inputs": {"input": "perlin_noise_1", "intensity_map": "perlin_noise_2"}},
+    {"id": "histogram_scan_4", "type": "histogram_scan", "params": {"contrast": 0.6, "position": 0.45}, "inputs": {"input": "directional_warp_3"}},
+    {"id": "gradient_map_5", "type": "gradient_map", "params": {"stops": [0.0, 0.18, 0.26, 0.04, 0.5, 0.48, 0.62, 0.1, 1.0, 0.78, 0.86, 0.3]}, "inputs": {"input": "directional_warp_3"}},
+    {"id": "uniform_6", "type": "uniform", "params": {"color": [0.1, 0.14, 0.03]}},
+    {"id": "blend_7", "type": "blend", "params": {"opacity": 0.35}, "inputs": {"background": "gradient_map_5", "foreground": "uniform_6", "mask": "histogram_scan_4"}},
+    {"id": "levels_8", "type": "levels", "params": {"out_high": 0.12, "out_low": 0.03}, "inputs": {"input": "directional_warp_3"}},
+    {"id": "blur_9", "type": "blur", "params": {"radius": 0.01}, "inputs": {"input": "directional_warp_3"}},
+    {"id": "normal_from_height_10", "type": "normal_from_height", "params": {"intensity": 0.01}, "inputs": {"input": "blur_9"}},
+    {"id": "uniform_11", "type": "uniform", "params": {"color": [0.0]}}
+  ],
+  "outputs": {"base_color": "blend_7", "height": "blur_9", "metallic": "uniform_11", "normal": "normal_from_height_10", "roughness": "levels_8"}
+}

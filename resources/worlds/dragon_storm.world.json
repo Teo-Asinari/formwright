@@ -1,0 +1,24 @@
+{
+  "format": "formwright-world",
+  "version": 1,
+  "notes": "After Elden Ring's black dragon: a storm vortex churning overhead, a low golden light breaking under it.",
+  "nodes": {
+    "air": {"type": "gradient", "zenith": [0.015, 0.013, 0.012],
+            "horizon": [0.45, 0.25, 0.07], "ground": [0.015, 0.012, 0.008],
+            "sharpness": 0.35},
+    "light": {"type": "sun", "input": "air", "elevation": 6, "azimuth": 0,
+              "size": 2, "intensity": 40, "glow": 4, "color": [1.0, 0.7, 0.35]},
+    "storm": {"type": "cloud_volume", "input": "light", "coverage": 0.5, "contrast": 2.5,
+              "density": 0.035, "base": 1500, "top": 5000, "scale": 3500,
+              "billow": 0, "warp": 0.5, "detail": 5, "brightness": 0.7,
+              "swirl": 0.6, "swirl_elevation": 70, "swirl_azimuth": 0,
+              "swirl_radius": 12000,
+              "sun_elevation": 6, "sun_azimuth": 0,
+              "sun_color": [1.0, 0.7, 0.35], "ambient": [0.012, 0.009, 0.007],
+              "absorb": 0.08, "forward": 0.8, "distance": 25000},
+    "haze": {"type": "haze", "input": "storm", "color": [0.4, 0.22, 0.07],
+             "amount": 0.5, "height": 0.08, "glow": 3,
+             "light_elevation": 6, "light_azimuth": 0},
+    "out": {"type": "output", "input": "haze"}
+  }
+}

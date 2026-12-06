@@ -1,0 +1,189 @@
+#version 460
+// The Vulkan tracer (src/vk_path_trace.cpp): the OpenGL tracer's integrator
+// with its BVH walk replaced by ray queries against a hardware acceleration
+// structure, run as a compute shader that adds one sample per pixel into
+// three float images shared with OpenGL.
+#extension GL_EXT_ray_query : require
+#extension GL_GOOGLE_include_directive : require
+#extension GL_EXT_control_flow_attributes : require
+// A loop the driver must not unroll: unrolling a loop around a big call
+// copies the call, and the copies are what the driver spends minutes on.
+#define DONT_UNROLL [[dont_unroll]]
+
+layout(local_size_x = 8, local_size_y = 8) in;
+
+layout(set = 0, binding = 0) uniform accelerationStructureEXT u_scene;
+layout(set = 0, binding = 1) uniform usamplerBuffer t_tris;
+layout(set = 0, binding = 2) uniform usamplerBuffer t_shading;
+layout(set = 0, binding = 3) uniform usamplerBuffer t_materials;
+layout(set = 0, binding = 4) uniform usamplerBuffer t_texinfo;
+// Texels in a storage buffer, not a texel buffer: its limit is gigabytes,
+// where a texel buffer's (2^27 texels) halved a scene's 4K paint maps.
+layout(set = 0, binding = 5, std430) readonly buffer Texels { uint texels[]; };
+vec4 texel_at(int i) { return unpackUnorm4x8(texels[i]); }
+layout(set = 0, binding = 6) uniform usamplerBuffer t_lights;
+layout(set = 0, binding = 7) uniform usamplerBuffer t_env;
+layout(set = 0, binding = 8) uniform usamplerBuffer t_marginal;
+layout(set = 0, binding = 9) uniform usamplerBuffer t_rows;
+layout(set = 0,binding = 21,std430) readonly buffer Sampling {uint stopped_at[];};
+// Meshes' voxel paint (GpuScenePack::paint).
+layout(set = 0,binding = 22,std430) readonly buffer Paint {uint paint_words[];};
+uint paint_word(int i) { return paint_words[i]; }
+layout(set = 0, binding = 10, rgba32f) uniform image2D o_color;
+layout(set = 0, binding = 11, rgba32f) uniform image2D o_albedo;
+layout(set = 0, binding = 12, rgba32f) uniform image2D o_normal;
+// The passes, g_aov in order; bound to o_color when there are none, and
+// then never written.
+layout(set = 0, binding = 14, rgba32f) uniform image2D o_aov0;
+layout(set = 0, binding = 15, rgba32f) uniform image2D o_aov1;
+layout(set = 0, binding = 16, rgba32f) uniform image2D o_aov2;
+layout(set = 0, binding = 17, rgba32f) uniform image2D o_aov3;
+layout(set = 0, binding = 18, rgba32f) uniform image2D o_aov4;
+layout(set = 0, binding = 19, rgba32f) uniform image2D o_aov5;
+layout(set = 0, binding = 20, rgba32f) uniform image2D o_aov6;
+
+// std140, mirrored by VkTraceParams in src/vk_path_trace.cpp.
+layout(set = 0, binding = 13, std140) uniform Params {
+  vec3 u_cam_pos;
+  float u_half_w;
+  vec3 u_cam_fwd;
+  float u_half_h;
+  vec3 u_cam_right;
+  float u_env_total;
+  vec3 u_cam_up;
+  float u_epsilon;
+  float u_sss_scale; // multiplies each material's radius
+  float u_aperture; // lens radius, scene units; 0 is a pinhole
+  float u_focus;    // distance to the focal plane
+  float u_env_exposure;
+  ivec2 u_size;
+  int u_node_count;  // triangles; 0 is an empty scene
+  int u_light_count;
+  int u_env_w;
+  int u_env_h;
+  int u_ortho;
+  uint u_sample_base; // the first sample this dispatch takes
+  int u_max_bounces;
+  float u_emission_strength;
+  float u_height_strength;
+  float u_indirect_clamp;
+  int u_show_env;
+  int u_env_bg;
+  int u_has_alpha; // some material lets light through by alpha
+  int u_passes;    // 1 when the aov images are bound
+  float u_ao_distance;
+  int u_camera_bg;
+  float limits_pad1,limits_pad2;
+  int u_diffuse_bounces,u_glossy_bounces,u_transmission_bounces,u_transparent_bounces;
+  uint u_visibility_flags,u_adaptive;
+  int u_emitter_count; // 0 when emission sampling is off
+  uint visibility_pad2;
+  int u_tree_base;  // the light tree's first texel in t_lights
+  int u_tree_nodes; // 0 when the light tree is off
+  int u_has_volume;     // some material has a volume or no surface
+  int u_volume_bounces; // TraceSettings::volume_bounces
+  float u_blades;         // 0 is a round aperture
+  float u_blade_rotation;
+  float u_inv_ratio;      // 1 / the aperture ratio
+  uint u_batch;           // samples per pixel this dispatch; 0 reads as 1
+};
+// The sample being traced, which seeds its random numbers.
+uint u_sample = 0u;
+
+#include "path_trace_head.glsl"
+
+// ---- ray queries -----------------------------------------------------------
+struct Hit {
+  float t, u, v;
+  int tri;
+};
+
+// The acceleration structure holds the triangles in trace order, each as
+// v0, v0 + e1, v0 + e2, so the primitive index is the shading index and the
+// barycentrics are the Moller-Trumbore u and v of the OpenGL walk.
+Hit intersect_masked(vec3 o, vec3 d, float tmax, uint hidden) {
+  hidden &= u_visibility_flags;
+  Hit h;
+  h.t = tmax;
+  h.u = 0.0;
+  h.v = 0.0;
+  h.tri = -1;
+  if (u_node_count == 0) return h;
+  rayQueryEXT q;
+  rayQueryInitializeEXT(q,u_scene,hidden == 0u ? gl_RayFlagsOpaqueEXT : gl_RayFlagsNoOpaqueEXT,0xFF,o,0.0,d,tmax);
+  while (rayQueryProceedEXT(q)) {
+    if (hidden != 0u && rayQueryGetIntersectionTypeEXT(q,false) == gl_RayQueryCandidateIntersectionTriangleEXT) {
+      int tri=int(rayQueryGetIntersectionPrimitiveIndexEXT(q,false));
+      if ((texelFetch(t_shading,tri*5+4).z & hidden) == 0u) rayQueryConfirmIntersectionEXT(q);
+    }
+  }
+  if (rayQueryGetIntersectionTypeEXT(q, true) == gl_RayQueryCommittedIntersectionTriangleEXT) {
+    h.t = rayQueryGetIntersectionTEXT(q, true);
+    vec2 b = rayQueryGetIntersectionBarycentricsEXT(q, true);
+    h.u = b.x;
+    h.v = b.y;
+    h.tri = rayQueryGetIntersectionPrimitiveIndexEXT(q, true);
+  }
+  return h;
+}
+
+bool occluded_masked(vec3 o,vec3 d,float tmax,uint hidden) {
+  hidden &= u_visibility_flags;
+  if (u_node_count == 0) return false;
+  rayQueryEXT q;
+  uint flags=(hidden == 0u ? gl_RayFlagsOpaqueEXT : gl_RayFlagsNoOpaqueEXT) | gl_RayFlagsTerminateOnFirstHitEXT;
+  rayQueryInitializeEXT(q,u_scene,flags,0xFF,o,0.0,d,tmax);
+  while(rayQueryProceedEXT(q)) {
+    if (hidden != 0u && rayQueryGetIntersectionTypeEXT(q,false) == gl_RayQueryCandidateIntersectionTriangleEXT) {
+      int tri=int(rayQueryGetIntersectionPrimitiveIndexEXT(q,false));
+      if ((texelFetch(t_shading,tri*5+4).z & hidden) == 0u) rayQueryConfirmIntersectionEXT(q);
+    }
+  }
+  return rayQueryGetIntersectionTypeEXT(q,true) != gl_RayQueryCommittedIntersectionNoneEXT;
+}
+Hit intersect(vec3 o,vec3 d,float tmax){return intersect_masked(o,d,tmax,0u);}
+bool occluded(vec3 o,vec3 d,float tmax){return occluded_masked(o,d,tmax,0u);}
+
+#include "path_trace_relief.glsl"
+#include "surface_relief.glsl"
+#include "path_trace_body.glsl"
+
+void main() {
+  ivec2 p = ivec2(gl_GlobalInvocationID.xy);
+  if (p.x >= u_size.x || p.y >= u_size.y) return;
+  if (u_adaptive != 0u && stopped_at[(u_size.y-1-p.y)*u_size.x+p.x] != 0u) return;
+  // Several samples a dispatch, summed here and added to the film once:
+  // each sample's own film traffic and the CPU's wait between dispatches
+  // were a good part of a sample's cost.
+  vec4 c, a, n;
+  vec4 sc = vec4(0.0), sa = vec4(0.0), sn = vec4(0.0);
+  vec4 aov[7];
+  for (int i = 0; i < 7; ++i) aov[i] = vec4(0.0);
+  uint batch = max(u_batch, 1u);
+  for (uint s = 0u; s < batch; ++s) {
+    u_sample = u_sample_base + s;
+    // Rows are stored bottom first, as the OpenGL tracer's render targets.
+    trace_pixel(p.x, u_size.y - 1 - p.y, c, a, n);
+    sc += c;
+    sa += a;
+    sn += n;
+    if (u_passes == 1) {
+      for (int i = 0; i < 5; ++i) aov[i] += g_aov[i];
+      // Object and material index: summed colours, the last id.
+      aov[5] = vec4(aov[5].rgb + g_aov[5].rgb, g_aov[5].a);
+      aov[6] = vec4(aov[6].rgb + g_aov[6].rgb, g_aov[6].a);
+    }
+  }
+  imageStore(o_color, p, imageLoad(o_color, p) + sc);
+  imageStore(o_albedo, p, imageLoad(o_albedo, p) + sa);
+  imageStore(o_normal, p, imageLoad(o_normal, p) + sn);
+  if (u_passes == 1) {
+    imageStore(o_aov0, p, imageLoad(o_aov0, p) + aov[0]);
+    imageStore(o_aov1, p, imageLoad(o_aov1, p) + aov[1]);
+    imageStore(o_aov2, p, imageLoad(o_aov2, p) + aov[2]);
+    imageStore(o_aov3, p, imageLoad(o_aov3, p) + aov[3]);
+    imageStore(o_aov4, p, imageLoad(o_aov4, p) + aov[4]);
+    imageStore(o_aov5, p, vec4(imageLoad(o_aov5, p).rgb + aov[5].rgb, aov[5].a));
+    imageStore(o_aov6, p, vec4(imageLoad(o_aov6, p).rgb + aov[6].rgb, aov[6].a));
+  }
+}

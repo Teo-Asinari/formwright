@@ -1,0 +1,24 @@
+{
+  "format": "formwright.material/1",
+  "name": "Veined flesh",
+  "size": 1024,
+  "nodes": [
+    {"id": "perlin_noise_1", "type": "perlin_noise", "params": {"octaves": 6, "scale": 5, "seed": 31}},
+    {"id": "perlin_noise_2", "type": "perlin_noise", "params": {"octaves": 4, "scale": 3, "seed": 32}},
+    {"id": "cells_3", "type": "cells", "params": {"edge_width": 0.1, "mode": "edges", "scale": 7, "seed": 33}},
+    {"id": "warp_4", "type": "warp", "params": {"intensity": 0.6}, "inputs": {"gradient": "perlin_noise_2", "input": "cells_3"}},
+    {"id": "blur_5", "type": "blur", "params": {"radius": 0.0015}, "inputs": {"input": "warp_4"}},
+    {"id": "cells_6", "type": "cells", "params": {"edge_width": 0.08, "mode": "edges", "scale": 20, "seed": 34}},
+    {"id": "warp_7", "type": "warp", "params": {"intensity": 0.4}, "inputs": {"gradient": "perlin_noise_1", "input": "cells_6"}},
+    {"id": "blend_8", "type": "blend", "params": {"mode": "lighten", "opacity": 0.55}, "inputs": {"background": "blur_5", "foreground": "warp_7"}},
+    {"id": "gradient_map_9", "type": "gradient_map", "params": {"stops": [0.0, 0.42, 0.08, 0.1, 0.5, 0.7, 0.24, 0.24, 1.0, 0.86, 0.48, 0.42]}, "inputs": {"input": "perlin_noise_1"}},
+    {"id": "uniform_10", "type": "uniform", "params": {"color": [0.22, 0.06, 0.24]}},
+    {"id": "blend_11", "type": "blend", "params": {"opacity": 0.85}, "inputs": {"background": "gradient_map_9", "foreground": "uniform_10", "mask": "blend_8"}},
+    {"id": "levels_12", "type": "levels", "params": {"out_high": 0.42, "out_low": 0.22}, "inputs": {"input": "perlin_noise_1"}},
+    {"id": "levels_13", "type": "levels", "params": {"out_high": 0.55, "out_low": 0.45}, "inputs": {"input": "perlin_noise_1"}},
+    {"id": "blend_14", "type": "blend", "params": {"mode": "add", "opacity": 0.35}, "inputs": {"background": "levels_13", "foreground": "blend_8"}},
+    {"id": "normal_from_height_15", "type": "normal_from_height", "params": {"intensity": 0.012}, "inputs": {"input": "blend_14"}},
+    {"id": "uniform_16", "type": "uniform", "params": {"color": [0.0]}}
+  ],
+  "outputs": {"base_color": "blend_11", "height": "blend_14", "metallic": "uniform_16", "normal": "normal_from_height_15", "roughness": "levels_12"}
+}

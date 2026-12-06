@@ -1,0 +1,18 @@
+{
+  "format": "formwright-compositor",
+  "version": 1,
+  "notes": "A soft bloom, a gentle teal-and-orange grade, a vignette and a little grain.",
+  "nodes": {
+    "render": {"type": "render_layers"},
+    "glow": {"type": "glare", "input": "render", "mode": "bloom",
+             "threshold": 0.8, "size": 0.04, "strength": 0.35},
+    "grade": {"type": "color_balance", "input": "glow",
+              "lift": [0.0, 0.01, 0.02], "gamma": [1.0, 1.0, 0.97],
+              "gain": [1.05, 1.0, 0.94]},
+    "punch": {"type": "brightness_contrast", "input": "grade", "contrast": 0.08},
+    "edges": {"type": "vignette", "input": "punch", "amount": 0.35,
+              "radius": 0.7, "softness": 0.6},
+    "grain": {"type": "film_grain", "input": "edges", "amount": 0.004},
+    "out": {"type": "composite", "input": "grain"}
+  }
+}

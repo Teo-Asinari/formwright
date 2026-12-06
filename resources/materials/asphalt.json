@@ -1,0 +1,21 @@
+{
+  "format": "formwright.material/1",
+  "name": "Asphalt",
+  "size": 1024,
+  "nodes": [
+    {"id": "cells_1", "type": "cells", "params": {"jitter": 1, "mode": "f1", "scale": 120, "seed": 151}},
+    {"id": "invert_2", "type": "invert", "inputs": {"input": "cells_1"}},
+    {"id": "histogram_scan_3", "type": "histogram_scan", "params": {"contrast": 0.6, "position": 0.35}, "inputs": {"input": "invert_2"}},
+    {"id": "cells_4", "type": "cells", "params": {"mode": "value", "scale": 120, "seed": 151}},
+    {"id": "perlin_noise_5", "type": "perlin_noise", "params": {"octaves": 5, "scale": 4, "seed": 3}},
+    {"id": "uniform_6", "type": "uniform", "params": {"color": [0.05, 0.05, 0.05]}},
+    {"id": "gradient_map_7", "type": "gradient_map", "params": {"stops": [0, 0.2, 0.2, 0.2, 1, 0.42, 0.41, 0.4]}, "inputs": {"input": "cells_4"}},
+    {"id": "blend_8", "type": "blend", "inputs": {"background": "uniform_6", "foreground": "gradient_map_7", "mask": "histogram_scan_3"}},
+    {"id": "blend_9", "type": "blend", "params": {"mode": "soft_light", "opacity": 0.4}, "inputs": {"background": "blend_8", "foreground": "perlin_noise_5"}},
+    {"id": "levels_10", "type": "levels", "params": {"out_high": 0.95, "out_low": 0.78}, "inputs": {"input": "histogram_scan_3"}},
+    {"id": "uniform_11", "type": "uniform", "params": {"color": [0]}},
+    {"id": "levels_12", "type": "levels", "params": {"out_high": 0.6, "out_low": 0.4}, "inputs": {"input": "histogram_scan_3"}},
+    {"id": "normal_from_height_13", "type": "normal_from_height", "params": {"intensity": 0.01}, "inputs": {"input": "levels_12"}}
+  ],
+  "outputs": {"base_color": "blend_9", "height": "levels_12", "metallic": "uniform_11", "normal": "normal_from_height_13", "roughness": "levels_10"}
+}

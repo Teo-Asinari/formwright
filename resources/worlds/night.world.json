@@ -1,0 +1,13 @@
+{
+  "format": "formwright-world",
+  "version": 1,
+  "notes": "Moonless night: a deep blue gradient, a band of stars, thin high cloud.",
+  "nodes": {
+    "dark": {"type": "gradient", "zenith": [0.002, 0.003, 0.01],
+             "horizon": [0.015, 0.018, 0.03], "ground": [0.003, 0.003, 0.004]},
+    "stars": {"type": "stars", "input": "dark", "density": 0.006, "brightness": 6},
+    "haze": {"type": "clouds", "input": "stars", "coverage": 0.3, "softness": 0.4,
+             "brightness": 0.02, "color": [0.4, 0.45, 0.6], "shadow": [0.1, 0.1, 0.15]},
+    "out": {"type": "output", "input": "haze"}
+  }
+}

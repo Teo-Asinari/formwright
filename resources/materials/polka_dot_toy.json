@@ -1,0 +1,16 @@
+{
+  "format": "formwright.material/1",
+  "name": "Polka-dot toy",
+  "size": 1024,
+  "nodes": [
+    {"id": "shape_1", "type": "shape", "params": {"kind": "disc", "size": 0.55, "tiles": 8}},
+    {"id": "uniform_2", "type": "uniform", "params": {"color": [0.97, 0.95, 0.88]}},
+    {"id": "uniform_3", "type": "uniform", "params": {"color": [0.86, 0.08, 0.12]}},
+    {"id": "blend_4", "type": "blend", "inputs": {"background": "uniform_3", "foreground": "uniform_2", "mask": "shape_1"}},
+    {"id": "uniform_5", "type": "uniform", "params": {"color": [0.18]}},
+    {"id": "levels_6", "type": "levels", "params": {"out_high": 0.53, "out_low": 0.5}, "inputs": {"input": "shape_1"}},
+    {"id": "normal_from_height_7", "type": "normal_from_height", "params": {"intensity": 0.004}, "inputs": {"input": "levels_6"}},
+    {"id": "uniform_8", "type": "uniform", "params": {"color": [0.0]}}
+  ],
+  "outputs": {"base_color": "blend_4", "height": "levels_6", "metallic": "uniform_8", "normal": "normal_from_height_7", "roughness": "uniform_5"}
+}

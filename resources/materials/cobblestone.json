@@ -1,0 +1,25 @@
+{
+  "format": "formwright.material/1",
+  "name": "Cobblestone",
+  "size": 1024,
+  "nodes": [
+    {"id": "cells_1", "type": "cells", "params": {"edge_width": 0.12, "jitter": 0.8, "mode": "edges", "scale": 7, "seed": 81}},
+    {"id": "cells_2", "type": "cells", "params": {"jitter": 0.8, "mode": "value", "scale": 7, "seed": 81}},
+    {"id": "perlin_noise_3", "type": "perlin_noise", "params": {"octaves": 5, "scale": 28, "seed": 4}},
+    {"id": "invert_4", "type": "invert", "inputs": {"input": "cells_1"}},
+    {"id": "histogram_scan_5", "type": "histogram_scan", "params": {"contrast": 0.8, "position": 0.5}, "inputs": {"input": "invert_4"}},
+    {"id": "blur_6", "type": "blur", "params": {"radius": 0.02}, "inputs": {"input": "histogram_scan_5"}},
+    {"id": "blend_7", "type": "blend", "params": {"mode": "overlay", "opacity": 0.35}, "inputs": {"background": "blur_6", "foreground": "perlin_noise_3"}},
+    {"id": "gradient_map_8", "type": "gradient_map", "params": {"stops": [0, 0.33, 0.31, 0.29, 0.5, 0.45, 0.42, 0.38, 1, 0.56, 0.52, 0.46]}, "inputs": {"input": "cells_2"}},
+    {"id": "blend_9", "type": "blend", "params": {"mode": "soft_light", "opacity": 0.6}, "inputs": {"background": "gradient_map_8", "foreground": "perlin_noise_3"}},
+    {"id": "uniform_10", "type": "uniform", "params": {"color": [0.17, 0.14, 0.11]}},
+    {"id": "ambient_occlusion_11", "type": "ambient_occlusion", "params": {"radius": 0.03}, "inputs": {"input": "blend_7"}},
+    {"id": "blend_12", "type": "blend", "inputs": {"background": "uniform_10", "foreground": "blend_9", "mask": "histogram_scan_5"}},
+    {"id": "blend_13", "type": "blend", "params": {"mode": "multiply", "opacity": 0.5}, "inputs": {"background": "blend_12", "foreground": "ambient_occlusion_11"}},
+    {"id": "invert_14", "type": "invert", "inputs": {"input": "histogram_scan_5"}},
+    {"id": "levels_15", "type": "levels", "params": {"out_high": 0.95, "out_low": 0.7}, "inputs": {"input": "invert_14"}},
+    {"id": "uniform_16", "type": "uniform", "params": {"color": [0]}},
+    {"id": "normal_from_height_17", "type": "normal_from_height", "params": {"intensity": 0.02}, "inputs": {"input": "blend_7"}}
+  ],
+  "outputs": {"ambient_occlusion": "ambient_occlusion_11", "base_color": "blend_13", "height": "blend_7", "metallic": "uniform_16", "normal": "normal_from_height_17", "roughness": "levels_15"}
+}

@@ -1,0 +1,22 @@
+{
+  "format": "formwright.material/1",
+  "name": "Slate tiles",
+  "size": 1024,
+  "nodes": [
+    {"id": "tile_1", "type": "tile", "params": {"bevel": 0.004, "columns": 4, "gap": 0.01, "height_variation": 0.4, "offset": 0.5, "rows": 6, "seed": 121}},
+    {"id": "tile_2", "type": "tile", "params": {"columns": 4, "gap": 0.01, "offset": 0.5, "output": "random", "rows": 6, "seed": 121}},
+    {"id": "perlin_noise_3", "type": "perlin_noise", "params": {"octaves": 5, "scale": 12, "seed": 2}},
+    {"id": "perlin_noise_4", "type": "perlin_noise", "params": {"scale": 5, "seed": 8}},
+    {"id": "directional_warp_5", "type": "directional_warp", "params": {"angle": 0, "intensity": 0.05}, "inputs": {"input": "perlin_noise_3", "intensity_map": "perlin_noise_4"}},
+    {"id": "blend_6", "type": "blend", "params": {"mode": "overlay", "opacity": 0.6}, "inputs": {"background": "tile_2", "foreground": "directional_warp_5"}},
+    {"id": "gradient_map_7", "type": "gradient_map", "params": {"stops": [0, 0.14, 0.15, 0.17, 1, 0.3, 0.32, 0.35]}, "inputs": {"input": "blend_6"}},
+    {"id": "histogram_scan_8", "type": "histogram_scan", "params": {"contrast": 0.9, "position": 0.97}, "inputs": {"input": "tile_1"}},
+    {"id": "uniform_9", "type": "uniform", "params": {"color": [0.4, 0.39, 0.37]}},
+    {"id": "blend_10", "type": "blend", "params": {"mode": "overlay", "opacity": 0.25}, "inputs": {"background": "tile_1", "foreground": "directional_warp_5"}},
+    {"id": "blend_11", "type": "blend", "inputs": {"background": "uniform_9", "foreground": "gradient_map_7", "mask": "histogram_scan_8"}},
+    {"id": "levels_12", "type": "levels", "params": {"out_high": 0.75, "out_low": 0.5}, "inputs": {"input": "directional_warp_5"}},
+    {"id": "uniform_13", "type": "uniform", "params": {"color": [0]}},
+    {"id": "normal_from_height_14", "type": "normal_from_height", "params": {"intensity": 0.014}, "inputs": {"input": "blend_10"}}
+  ],
+  "outputs": {"base_color": "blend_11", "height": "blend_10", "metallic": "uniform_13", "normal": "normal_from_height_14", "roughness": "levels_12"}
+}

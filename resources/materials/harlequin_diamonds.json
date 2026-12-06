@@ -1,0 +1,17 @@
+{
+  "format": "formwright.material/1",
+  "name": "Harlequin diamonds",
+  "size": 1024,
+  "nodes": [
+    {"id": "checker_1", "type": "checker", "params": {"tiles": 6}},
+    {"id": "transform_2", "type": "transform", "params": {"rotation": 45, "scale": [1, 1.6]}, "inputs": {"input": "checker_1"}},
+    {"id": "uniform_3", "type": "uniform", "params": {"color": [0.34, 0.1, 0.42]}},
+    {"id": "uniform_4", "type": "uniform", "params": {"color": [0.52, 0.72, 0.18]}},
+    {"id": "blend_5", "type": "blend", "inputs": {"background": "uniform_4", "foreground": "uniform_3", "mask": "transform_2"}},
+    {"id": "uniform_6", "type": "uniform", "params": {"color": [0.35]}},
+    {"id": "uniform_7", "type": "uniform", "params": {"color": [0.5]}},
+    {"id": "normal_from_height_8", "type": "normal_from_height", "params": {"intensity": 0.001}, "inputs": {"input": "uniform_7"}},
+    {"id": "uniform_9", "type": "uniform", "params": {"color": [0.0]}}
+  ],
+  "outputs": {"base_color": "blend_5", "height": "uniform_7", "metallic": "uniform_9", "normal": "normal_from_height_8", "roughness": "uniform_6"}
+}

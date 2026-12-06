@@ -1,0 +1,14 @@
+{
+  "format": "formwright.material/1",
+  "name": "Chrome",
+  "size": 512,
+  "nodes": [
+    {"id": "perlin_noise_1", "type": "perlin_noise", "params": {"octaves": 4, "scale": 5, "seed": 71}},
+    {"id": "uniform_2", "type": "uniform", "params": {"color": [0.78, 0.79, 0.8]}},
+    {"id": "uniform_3", "type": "uniform", "params": {"color": [1]}},
+    {"id": "levels_4", "type": "levels", "params": {"out_high": 0.08, "out_low": 0.03}, "inputs": {"input": "perlin_noise_1"}},
+    {"id": "uniform_5", "type": "uniform", "params": {"color": [0.5]}},
+    {"id": "normal_from_height_6", "type": "normal_from_height", "params": {"intensity": 0}, "inputs": {"input": "uniform_5"}}
+  ],
+  "outputs": {"base_color": "uniform_2", "height": "uniform_5", "metallic": "uniform_3", "normal": "normal_from_height_6", "roughness": "levels_4"}
+}

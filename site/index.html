@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formwright</title>
+<link rel="icon" href="img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#030303;--ink:#eceae4;--soft:#a3a39d;--card:#08080a;--line:#1a1b1e;--vio:#a57be6;--lime:#c4e538;--red:#e0262f;--stage:#000000}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h2{font-size:clamp(30px,4vw,46px);font-weight:800}
+h3{font-size:22px;font-weight:800}
+p{margin:0 0 14px;max-width:62ch}
+.band{padding-block:clamp(40px,6vw,88px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--stage) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#eceae4;border-bottom:1px solid #1c1d20}
+nav .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:10px max(5vw,16px)}
+nav .brand{display:flex;align-items:center;gap:10px;font:800 19px Archivo,sans-serif;text-decoration:none;margin-right:auto}
+nav .brand img{width:30px;height:30px}
+nav .links{display:flex;gap:18px;flex-wrap:wrap}
+nav .links a{text-decoration:none;color:#c9c7c0;font-size:15px;padding:8px 0}
+nav .links a:hover,nav .links a:focus-visible{color:#fff}
+.hero{background:var(--stage);color:#eceae4}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(42px,5vw,76px);font-weight:800;white-space:nowrap}
+.hero .lede{font-size:clamp(18px,1.6vw,21px);color:#d8d6cf;margin:20px 0 26px;max-width:34ch}
+.hero .meta{color:#9c9b95;font-size:15px;margin-top:22px}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:10px;font-weight:600;text-decoration:none;border:1px solid transparent}
+.btn.main{background:#c4e538;color:#10140a}
+.btn.main:hover{background:#d4f24f}
+.btn.ghost{border-color:#3a3c41;color:#eceae4}
+.btn.ghost:hover{border-color:#6e7077}
+.btn:focus-visible,nav a:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.frame{position:relative;border-radius:14px;overflow:hidden;background:#d7d9dc;box-shadow:0 0 0 1px #2a2c30}
+.frame img{width:100%}
+.label{font-size:14px;line-height:1.45;color:var(--soft);margin-top:12px;border-left:3px solid var(--red);padding-left:12px;max-width:60ch}
+.hero .label{color:#9c9b95}
+.strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid #24262a;background:var(--stage);color:#eceae4}
+.strip div{padding:18px max(2vw,12px);border-right:1px solid #24262a}
+.strip div:last-child{border-right:0}
+.strip b{display:block;font:800 18px Archivo,sans-serif}
+.strip span{font-size:14px;color:#9c9b95}
+.ex{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center;margin-top:clamp(40px,6vw,80px)}
+.ex:nth-of-type(even){grid-template-columns:minmax(0,1fr) minmax(0,1.45fr)}
+.ex:nth-of-type(even) figure{order:2}
+.ex figure{margin:0}
+.ex .shot{border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px var(--line),0 18px 40px -24px rgba(0,0,0,.5)}
+.ex .shot img{width:100%}
+.kicker{display:inline-block;font-weight:600;font-size:15px;color:var(--vio);margin-bottom:10px}
+.ex ul{margin:14px 0 0;padding-left:20px}
+.ex li{margin-bottom:6px}
+.fig{display:flex;gap:28px;flex-wrap:wrap;margin-top:16px}
+.fig div{min-width:7.5em}
+.fig b{display:block;font:800 clamp(26px,3vw,34px) Archivo,sans-serif;color:var(--ink);white-space:nowrap}
+.fig span{font-size:14px;color:var(--soft)}
+.intro{max-width:760px}
+.intro p{font-size:18px;color:var(--soft)}
+.cmp{background:var(--card);border-block:1px solid var(--line)}
+.vshead{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:clamp(12px,2vw,28px);margin-bottom:clamp(18px,3vw,32px)}
+.side{font:800 clamp(28px,4.2vw,56px)/1.1 Archivo,sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.side.fw{text-align:right;color:var(--lime)}
+.side.bl{color:var(--soft)}
+.vsx{display:grid;place-items:center;width:clamp(52px,6vw,76px);aspect-ratio:1;border-radius:50%;font:800 clamp(20px,2.4vw,28px) Archivo,sans-serif;color:#fff;background:var(--red)}
+.vrow{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr) minmax(0,1.2fr);gap:clamp(12px,2vw,28px);padding:18px 0;border-top:1px solid var(--line);align-items:start}
+.vrow h3{font-size:19px}
+.vrow p{margin:0;font-size:15px}
+.vbl p{color:var(--soft)}
+.vfw{background:color-mix(in srgb,var(--lime) 10%,transparent);border-radius:10px;padding:12px 14px}
+.vbl{padding:12px 14px}
+.tag{display:none;font-size:12px;font-weight:600;margin-bottom:4px}
+.vfw .tag{color:var(--lime)}
+.note{font-size:14px;color:var(--soft);margin-top:16px}
+.note a{color:var(--vio)}
+.scroll{overflow-x:auto}
+.pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin-top:30px;padding:0}
+.pipe li{list-style:none;padding:18px 18px 20px;border-top:4px solid var(--vio);background:var(--card);border-right:1px solid var(--line)}
+.pipe li:nth-child(odd){border-top-color:var(--lime)}
+.pipe li:last-child{border-top-color:var(--red);border-right:0}
+.pipe b{display:block;font:800 18px Archivo,sans-serif;margin-bottom:6px}
+.pipe span{font-size:14px;color:var(--soft)}
+.more{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:18px 32px;margin-top:28px}
+.more div{border-top:1px solid var(--line);padding-top:14px}
+.more b{display:block;margin-bottom:4px}
+.more span{color:var(--soft);font-size:15px}
+.get{background:var(--stage);color:#eceae4}
+.get .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:start}
+.get p{color:#c9c7c0}
+.card{background:#08080a;border:1px solid #1a1b1e;border-radius:14px;padding:22px}
+.card h3{margin-bottom:10px}
+.card ul{margin:0;padding-left:20px;color:#c9c7c0}
+.card li{margin-bottom:6px}
+footer{background:#000000;color:#9c9b95;font-size:14px}
+footer .wrap{display:flex;gap:16px 40px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+footer .fml{display:flex;align-items:center;gap:12px;color:#eceae4;font-size:15px}
+footer .fml img{width:36px;height:36px}
+footer p{margin:0;max-width:70ch}
+@media(max-width:900px){.hero .wrap,.ex,.ex:nth-of-type(even),.get .wrap{grid-template-columns:minmax(0,1fr)}.ex:nth-of-type(even) figure{order:0}.strip,.pipe{grid-template-columns:repeat(2,minmax(0,1fr))}.strip div,.pipe li{border-bottom:1px solid var(--line)}.hero h1{font-size:clamp(42px,11vw,80px)}}
+@media(max-width:760px){.vrow{grid-template-columns:minmax(0,1fr)}.tag{display:block}.vshead{grid-template-columns:minmax(0,1fr)}.side.fw{text-align:left}.vsx{justify-self:start}}
+@media(max-width:600px){nav .links{gap:14px;font-size:14px}}
+@media(prefers-reduced-motion:no-preference){.hero .frame img{animation:rise 1.2s cubic-bezier(.2,.7,.2,1) both}@keyframes rise{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body>
+
+<nav aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="img/logo.png" alt="">Formwright</a>
+    <div class="links">
+      <a href="#features">Features</a>
+      <a href="#blender">Vs Blender</a>
+      <a href="#workflow">Workflow</a>
+      <a href="#get">Get it</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero band" id="top">
+  <div class="wrap">
+    <div>
+      <h1>Formwright</h1>
+      <p class="lede">Sculpt in voxels and paint with real materials as you go. One command turns the result into a game-ready asset.</p>
+      <div class="btns">
+        <a class="btn main" href="#features">See what it does</a>
+        <a class="btn ghost" href="#blender">Formwright vs Blender</a>
+      </div>
+      <p class="meta">Free and open source under GPL-3.0. Version 0.4 for Windows.</p>
+    </div>
+    <figure style="margin:0">
+      <div class="frame"><img src="img/sculpt.jpg" alt="Formwright in voxel sculpt mode with a marble bust in the viewport and the sculpt brushes in the Tool panel" width="1600" height="900"></div>
+      <figcaption class="label">Voxel sculpt mode on a CC0 museum scan: Washington after Houdon, Smithsonian National Portrait Gallery.</figcaption>
+    </figure>
+  </div>
+</header>
+
+<div class="strip" aria-label="Highlights">
+  <div><b>Voxel sculpting</b><span>No topology to fight</span></div>
+  <div><b>PBR in the clay</b><span>Paint metal, gloss and glow</span></div>
+  <div><b>No UVs until export</b><span>Seams come last, automatically</span></div>
+  <div><b>10 seconds</b><span>From sculpt to game asset</span></div>
+  <div><b>Opens .blend</b><span>No Blender install needed</span></div>
+</div>
+
+<main>
+<section class="band" id="features">
+  <div class="wrap">
+    <div class="intro">
+      <h2>Make the form and the surface at the same time</h2>
+      <p>Most tools make you finish the shape, retopologise, unwrap, and only then paint. Formwright keeps the whole sculpt in a voxel grid that also stores its material, so you can block out, carve and paint in any order and see the finished look the whole time.</p>
+    </div>
+
+    <article class="ex">
+      <figure>
+        <div class="shot"><img src="img/sculpt.jpg" alt="Formwright in voxel sculpt mode: the bust in the viewport, the Tool panel listing Block Out, Build, Planes, Detail and Adjust brushes" loading="lazy" width="1600" height="900"></div>
+        <figcaption class="label">Voxel sculpt mode on a 150k-triangle museum scan, revoxelised at 5 mm.</figcaption>
+      </figure>
+      <div>
+        <span class="kicker">Voxel sculpting</span>
+        <h3>Push clay around without breaking the mesh</h3>
+        <p>The sculpt lives in a voxel grid, so stretching, merging and carving never tear or pinch the surface. Brushes are grouped by the order you use them.</p>
+        <ul>
+          <li><b>Block out</b> with stamps, tubes, draw and subtract</li>
+          <li><b>Build</b> with clay strips, clay add, inflate and smooth</li>
+          <li><b>Planes and detail</b>: flatten, scrape, fill, crease, pinch, height stamps</li>
+          <li><b>Kitbash</b>: import any glTF, OBJ or .blend part as a voxel stamp, with its licence tracked</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="ex">
+      <figure>
+        <div class="shot"><img src="img/paint.jpg" alt="The bust in material view with a painted harlequin top hat, gold brim, cyan plume and black moustache, the Paint tool active" loading="lazy" width="1600" height="900"></div>
+        <figcaption class="label">The hat was stamped on as volume, then painted: harlequin diamonds in relief, polished gold, glowing cyan, candy-apple gloss.</figcaption>
+      </figure>
+      <div>
+        <span class="kicker">Voxel PBR paint</span>
+        <h3>Paint materials, not just colours</h3>
+        <p>Every voxel carries base colour, roughness, metallic, emission and subsurface. Pick gold, jade or obsidian from the library and the brush lays down the whole material.</p>
+        <ul>
+          <li>Library materials bring their pattern and relief, so painting can raise real surface detail</li>
+          <li>Turn on clay and sculpting strokes add material as they add volume: a gold band, an obsidian moustache</li>
+          <li>Smart materials fill crevices and edges with wear, patina or gilding in one click</li>
+          <li>Paint survives remeshing: change voxel size and the colours move with the surface</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="ex">
+      <figure>
+        <div class="shot"><img src="img/gameready.jpg" alt="UV Edit view of the generated game copy: 198 UV islands packed in the atlas with the painted texture" loading="lazy" width="1600" height="900"></div>
+        <figcaption class="label">The game copy of the painted bust, opened in UV Edit.</figcaption>
+      </figure>
+      <div>
+        <span class="kicker">Game-Ready Copy</span>
+        <h3>One command from sculpt to engine</h3>
+        <p>Game-Ready Copy decimates the sculpt, unwraps it, and bakes every painted channel into texture maps. The result is added beside the original, ready for glTF export. Undo removes it.</p>
+        <div class="fig">
+          <div><b>20,000</b><span>triangles, from 369,096</span></div>
+          <div><b>2K</b><span>colour, roughness, metal, normal, glow</span></div>
+          <div><b>9.7 s</b><span>for the bust above</span></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="ex">
+      <figure>
+        <div class="shot"><img src="img/world.jpg" alt="Path-traced viewport with a cloudy sky, and the World node editor below showing a sky, volume clouds and world output" loading="lazy" width="1600" height="900"></div>
+        <figcaption class="label">Path-traced viewport with the World Editor open: sky, sun and volumetric clouds as nodes.</figcaption>
+      </figure>
+      <div>
+        <span class="kicker">Look development</span>
+        <h3>See it lit while you work</h3>
+        <p>Switch the viewport from real-time PBR to a path tracer without leaving sculpt mode. Light it with a sky and sun you can turn, or build the world in the node editor.</p>
+        <ul>
+          <li>Real-time PBR with shadows for sculpting</li>
+          <li>Progressive path tracing with denoising, sped up by ray-tracing hardware where present</li>
+          <li>World Editor for skies, sun and clouds</li>
+        </ul>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="band cmp" id="blender">
+  <div class="wrap">
+    <div class="vs">
+      <div class="vshead">
+        <span class="side fw">Formwright</span><span class="vsx" aria-label="versus">vs</span><span class="side bl">Blender</span>
+      </div>
+      <div class="vrow">
+        <h3>Voxel PBR sculpting</h3>
+        <div class="vfw"><span class="tag">Formwright</span><p>Every stroke lays down a whole material in the voxels: base colour, metallic, roughness, emission and subsurface.</p></div>
+        <div class="vbl"><span class="tag">Blender</span><p>Sculpt mode paints colour attributes. Colour only.</p></div>
+      </div>
+      <div class="vrow">
+        <h3>Multi-channel paint on the GPU</h3>
+        <div class="vfw"><span class="tag">Formwright</span><p>Texture painting runs on the GPU, and one stroke writes every channel you arm at once.</p></div>
+        <div class="vbl"><span class="tag">Blender</span><p>Texture paint runs on the CPU, one image at a time, then uploads changed tiles to the GPU.</p></div>
+      </div>
+      <div class="vrow">
+        <h3>Sculpt to game asset</h3>
+        <div class="vfw"><span class="tag">Formwright</span><p>Game-Ready Copy decimates, unwraps and bakes every channel in one command: 9.7 s for a 369,096-triangle bust.</p></div>
+        <div class="vbl"><span class="tag">Blender</span><p>Decimate or retopologise, unwrap, set up a bake target per map, then bake each one.</p></div>
+      </div>
+      <div class="vrow">
+        <h3>Agent-native control</h3>
+        <div class="vfw"><span class="tag">Formwright</span><p>A built-in JSON interface lets AI agents and scripts drive it live or headless, with strokes, screenshots and frame capture.</p></div>
+        <div class="vbl"><span class="tag">Blender</span><p>A rich Python API inside the app. Driving it from an outside agent needs an add-on or a bridge.</p></div>
+      </div>
+      <div class="vrow">
+        <h3>Codebase</h3>
+        <div class="vfw"><span class="tag">Formwright</span><p>About 160,000 lines of C++. A full compile is about 23 CPU-minutes.</p></div>
+        <div class="vbl"><span class="tag">Blender</span><p>About 3.7 million lines of code: over twenty times as much to build and to learn.</p></div>
+      </div>
+      <p class="note"><b>Where Blender wins:</b> nearly everything else. Modelling, rigging, animation, simulation, VFX, video editing and a vast add-on ecosystem. Both are free and GPL, and Formwright opens .blend files, so you can use them side by side. Blender figures: built-in tools as of Blender 5; line count from <a href="https://openhub.net/p/blender/analyses/latest/languages_summary">Open Hub</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="workflow">
+  <div class="wrap">
+    <h2>The whole pipeline in one window</h2>
+    <ol class="pipe">
+      <li><b>Block out</b><span>Stamps, tubes and kitbash parts</span></li>
+      <li><b>Build</b><span>Clay, planes and detail brushes</span></li>
+      <li><b>Paint</b><span>PBR materials, patterns and relief</span></li>
+      <li><b>Game-Ready Copy</b><span>Decimate, unwrap, bake</span></li>
+      <li><b>Render or export</b><span>Path trace it, or send glTF to your engine</span></li>
+    </ol>
+    <div class="more">
+      <div><b>Surface sculpting</b><span>Mesh-based brushes for the final pass on a fixed topology.</span></div>
+      <div><b>Retopology</b><span>Auto Retopo lays a clean all-quad mesh over a sculpt.</span></div>
+      <div><b>Map baking</b><span>A guided five-step bake from high-poly to low-poly.</span></div>
+      <div><b>GPU texture painting</b><span>Layers, and several channels in one stroke, on UV-mapped meshes.</span></div>
+      <div><b>Opens your files</b><span>glTF 2.0, OBJ, and Blender .blend from 2.7x to 5.1.</span></div>
+      <div><b>Scriptable by agents</b><span>A JSON command interface lets scripts and AI agents drive the app headless.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band get" id="get">
+  <div class="wrap">
+    <div>
+      <h2>Get Formwright</h2>
+      <p>Formwright 0.4 runs on 64-bit Windows 10 and 11. The source release and Windows downloads are being prepared; this page will link to them when they go live.</p>
+      <p>It is free software under the GNU General Public License, version 3. You can use it for anything, read every line, and share your changes.</p>
+    </div>
+    <div class="card">
+      <h3>What you will need</h3>
+      <ul>
+        <li>Windows 10 or 11, 64-bit</li>
+        <li>A graphics card with OpenGL 3.3 or newer</li>
+        <li>Ray-tracing hardware is optional and speeds up the path tracer</li>
+      </ul>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="band">
+  <div class="wrap">
+    <div class="fml"><img src="img/logo.png" alt="">Brought to you by FML: Formwright Material Labs</div>
+    <p>Formwright is licensed under GPL-3.0. Bust scan: George Washington after Jean-Antoine Houdon, National Portrait Gallery, Smithsonian Institution, released CC0. Blender is a trademark of the Blender Foundation; Formwright is not affiliated with it.</p>
+  </div>
+</footer>
+</body>
+</html>
