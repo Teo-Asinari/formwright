@@ -1,0 +1,153 @@
+name: Release
+
+# Pushing a tag such as v0.4.0 builds the Windows release, packages it as the
+# zip the README describes, and attaches it to a draft GitHub Release for a
+# person to read over and publish. Run it by hand (Actions > Release > Run
+# workflow) to build the zip as a workflow artifact without making a release.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+  # Build the package (but never a release) when the packaging itself changes.
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - scripts/release_manifest.py
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows package
+    runs-on: windows-2022
+    env:
+      VCPKG_BINARY_SOURCES: clear;files,${{ github.workspace }}\vcpkg-cache,readwrite
+    outputs:
+      package: ${{ steps.stage.outputs.package }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+      - run: echo "VCPKG_ROOT=$env:VCPKG_INSTALLATION_ROOT" >> $env:GITHUB_ENV
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - uses: actions/cache@v4
+        with:
+          path: vcpkg-cache
+          key: vcpkg-${{ runner.os }}-${{ hashFiles('vcpkg.json') }}
+      - run: python -m pip install -r requirements-dev.txt
+
+      - name: Check the tag matches the project version
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path CMakeLists.txt -Pattern 'project\(formwright VERSION ([0-9.]+)').Matches[0].Groups[1].Value
+          if ("v$version" -ne "${{ github.ref_name }}") {
+            throw "Tag ${{ github.ref_name }} does not match CMakeLists.txt version $version"
+          }
+
+      - run: cmake --preset windows-release -DFORMWRIGHT_BUILD_OPENSUBDIV=OFF -DFORMWRIGHT_LOCAL_STYLE=OFF
+      - run: cmake --build --preset windows-release --parallel 2
+      - run: ctest --preset windows-release
+
+      # The viewport looks for its data beside the executable: the splash
+      # and worlds\ directly, materials under resources\ (see
+      # executable_directory() in src/viewport_assets.cpp). The source tree
+      # it was built from will not exist on a user's machine.
+      - name: Stage the package
+        id: stage
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path CMakeLists.txt -Pattern 'project\(formwright VERSION ([0-9.]+)').Matches[0].Groups[1].Value
+          $name = "formwright-$version-windows-x64"
+          $bin = "build\windows-release\Release"
+          $out = "dist\$name"
+          New-Item -ItemType Directory -Force -Path $out, "$out\resources", "$out\licenses" | Out-Null
+
+          foreach ($exe in "formwright_viewport.exe", "formwright_render.exe", "formwright_cli.exe") {
+            Copy-Item "$bin\$exe" $out
+          }
+          # vcpkg copies the runtime DLLs each executable needs beside it.
+          Copy-Item "$bin\*.dll" $out
+          # The MSVC runtime, app-local, so users need no VC++ redistributable.
+          Copy-Item "$env:VCToolsRedistDir\x64\Microsoft.VC143.CRT\*.dll" $out
+          Copy-Item resources\formwright_splash.png $out
+          Copy-Item -Recurse resources\worlds "$out\worlds"
+          Copy-Item -Recurse resources\materials "$out\resources\materials"
+          Copy-Item -Recurse resources\smart_materials "$out\resources\smart_materials"
+
+          Copy-Item LICENSE "$out\LICENSE.txt"
+          Copy-Item README.md "$out\README.md"
+          foreach ($lib in "earcut", "xatlas", "zstd") {
+            Copy-Item "third_party\$lib\LICENSE" "$out\licenses\$lib-LICENSE.txt"
+          }
+          # cgltf and stb carry their licences in their headers. The vcpkg
+          # libraries the DLLs come from each install a copyright file.
+          Get-ChildItem "build\windows-release\vcpkg_installed\x64-windows\share" -Directory | ForEach-Object {
+            $copyright = Join-Path $_.FullName "copyright"
+            if (Test-Path $copyright) { Copy-Item $copyright "$out\licenses\$($_.Name)-LICENSE.txt" }
+          }
+
+          python scripts/release_manifest.py --artifact-root $out --output "$out\release-manifest.json" --preset windows-release
+          Compress-Archive -Path $out -DestinationPath "dist\$name.zip"
+          (Get-FileHash "dist\$name.zip" -Algorithm SHA256).Hash.ToLower() + "  $name.zip" | Out-File -Encoding ascii "dist\$name.zip.sha256"
+          Get-ChildItem dist -File | Format-Table Name, Length
+          "package=$name" >> $env:GITHUB_OUTPUT
+
+      # The viewport is a GUI program with no console and the runner has no
+      # OpenGL, so it is not started here. Instead every DLL each executable
+      # imports must be in the package or be part of Windows; the MSVC
+      # runtime must be in the package. The CLI then runs from the package.
+      - name: Check the staged package
+        shell: pwsh
+        run: |
+          $dir = "dist\${{ steps.stage.outputs.package }}"
+          $missing = @()
+          foreach ($exe in Get-ChildItem "$dir\*.exe") {
+            $imports = dumpbin /nologo /dependents $exe.FullName | Where-Object { $_ -match '^\s+(\S+\.dll)\s*$' } | ForEach-Object { $Matches[1] }
+            foreach ($dll in $imports) {
+              $bundled = Test-Path (Join-Path $dir $dll)
+              $crt = $dll -match '^(msvcp|vcruntime|concrt)'
+              $system = Test-Path (Join-Path "$env:SystemRoot\System32" $dll)
+              $apiset = $dll -match '^(api|ext)-ms-'
+              if (-not $bundled -and ($crt -or -not ($system -or $apiset))) { $missing += "$($exe.Name): $dll" }
+            }
+          }
+          if ($missing) { $missing; throw "the package is missing DLLs" }
+          python scripts/smoke_cli.py "$dir\formwright_cli.exe"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.stage.outputs.package }}
+          path: |
+            dist/${{ steps.stage.outputs.package }}.zip
+            dist/${{ steps.stage.outputs.package }}.zip.sha256
+          if-no-files-found: error
+
+  draft-release:
+    name: Draft GitHub release
+    needs: windows
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.windows.outputs.package }}
+          path: dist
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ github.ref_name }}" dist/* \
+            --repo "${{ github.repository }}" \
+            --draft --verify-tag \
+            --title "Formwright ${{ github.ref_name }}" \
+            --generate-notes

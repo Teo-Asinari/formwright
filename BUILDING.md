@@ -289,6 +289,31 @@ The release preset builds a Windows GUI executable, so launching the viewport
 does not open a companion terminal. Use `windows-dev`, or explicitly configure
 `FORMWRIGHT_WINDOWS_VIEWPORT_CONSOLE=ON`, when console diagnostics are wanted.
 
+#### Publishing a Windows release
+
+The download on the Releases page is built by `.github/workflows/release.yml`,
+not on a developer machine. To publish one:
+
+1. Set the version in `project(formwright VERSION ...)` in `CMakeLists.txt`
+   (and `vcpkg.json`), and merge that to `main`.
+2. Tag the merge commit `v<version>` and push the tag. The workflow refuses a
+   tag that does not match the CMake version.
+3. The workflow builds and tests the `windows-release` preset, stages
+   `formwright-<version>-windows-x64.zip` with a `.sha256` beside it, and
+   attaches both to a **draft** release with generated notes.
+4. Download the zip, try it on a Windows machine, then edit the notes and
+   publish the draft.
+
+The zip unpacks to one folder: the viewport, CLI and renderer, the vcpkg
+runtime DLLs and the MSVC runtime (so no redistributable is needed), the
+splash, `worlds\`, `resources\materials` and `resources\smart_materials`
+where the viewport looks for them beside its executable, the GPL licence,
+third-party licences under `licenses\`, and a `release-manifest.json` from
+`scripts/release_manifest.py`. The workflow fails if an executable imports a
+DLL that is neither in the folder nor part of Windows. To build the zip
+without making a release, run the workflow by hand from the Actions tab; the
+zip is kept as a workflow artifact.
+
 #### Building native Win32 from WSL
 
 Running the Linux `formwright_viewport` under WSLg still produces a WSLg-decorated

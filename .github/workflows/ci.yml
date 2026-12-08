@@ -38,6 +38,8 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: requirements-dev.txt
+      # OpenEXR is required and OpenColorIO optional; Windows gets both from vcpkg.
+      - run: sudo apt-get update && sudo apt-get install -y libopenexr-dev libopencolorio-dev
       - run: python -m pip install -r requirements-dev.txt
       - run: cmake --preset ${{ matrix.preset }} -DFORMWRIGHT_BUILD_VIEWPORT=OFF -DFORMWRIGHT_BUILD_OPENSUBDIV=OFF -DFORMWRIGHT_LOCAL_STYLE=OFF
       - run: cmake --build --preset ${{ matrix.preset }} --parallel 2
@@ -53,7 +55,7 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: requirements-dev.txt
-      - run: sudo apt-get update && sudo apt-get install -y libsdl2-dev libglew-dev libgl1-mesa-dev libfreetype-dev ninja-build
+      - run: sudo apt-get update && sudo apt-get install -y libopenexr-dev libopencolorio-dev libsdl2-dev libglew-dev libgl1-mesa-dev libfreetype-dev ninja-build
       - run: python -m pip install -r requirements-dev.txt
       - run: cmake --preset dev -DFORMWRIGHT_BUILD_VIEWPORT=ON -DFORMWRIGHT_BUILD_OPENSUBDIV=OFF -DFORMWRIGHT_LOCAL_STYLE=OFF
       - run: cmake --build --preset dev --target formwright_viewport --parallel 2
@@ -68,6 +70,8 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: requirements-dev.txt
+      # OpenEXR is required and OpenColorIO optional; Windows gets both from vcpkg.
+      - run: sudo apt-get update && sudo apt-get install -y libopenexr-dev libopencolorio-dev
       - run: python -m pip install -r requirements-dev.txt
       - run: cmake --preset asan -DFORMWRIGHT_BUILD_VIEWPORT=OFF -DFORMWRIGHT_BUILD_OPENSUBDIV=OFF -DFORMWRIGHT_LOCAL_STYLE=OFF
       - run: cmake --build --preset asan --parallel 2
@@ -83,7 +87,7 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: requirements-dev.txt
-      - run: sudo apt-get update && sudo apt-get install -y clang-format clang-tidy ninja-build
+      - run: sudo apt-get update && sudo apt-get install -y libopenexr-dev libopencolorio-dev clang-format clang-tidy ninja-build
       - run: python -m pip install -r requirements-dev.txt
       - run: clang-format --dry-run --Werror src/python/buffer_module.cpp
       - run: cmake --preset dev -DFORMWRIGHT_ENABLE_CLANG_TIDY=ON -DFORMWRIGHT_BUILD_VIEWPORT=OFF -DFORMWRIGHT_BUILD_OPENSUBDIV=OFF -DFORMWRIGHT_LOCAL_STYLE=OFF
@@ -99,7 +103,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: sudo apt-get update && sudo apt-get install -y clang-format clang-tidy ninja-build
+      - run: sudo apt-get update && sudo apt-get install -y libopenexr-dev libopencolorio-dev clang-format clang-tidy ninja-build
       - run: python -m pip install -r requirements-dev.txt
       - run: cmake -S . -B build/style -G Ninja -DBUILD_TESTING=ON -DFORMWRIGHT_BUILD_VIEWPORT=OFF -DFORMWRIGHT_BUILD_OPENSUBDIV=OFF -DFORMWRIGHT_WARNINGS_AS_ERRORS=ON -DFORMWRIGHT_LOCAL_STYLE=OFF -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
       - name: Check changed C++ files
@@ -117,7 +121,7 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: requirements-dev.txt
-      - run: sudo apt-get update && sudo apt-get install -y clang ninja-build
+      - run: sudo apt-get update && sudo apt-get install -y libopenexr-dev libopencolorio-dev clang ninja-build
       - run: python -m pip install -r requirements-dev.txt
       # ASan/UBSan so a memory fault fails the job; see docs/FUZZING.md.
       - run: cmake -S . -B build/fuzz -G Ninja -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_BUILD_TYPE=RelWithDebInfo -DFORMWRIGHT_BUILD_FUZZERS=ON -DFORMWRIGHT_ENABLE_ASAN_UBSAN=ON -DFORMWRIGHT_BUILD_VIEWPORT=OFF -DFORMWRIGHT_BUILD_OPENSUBDIV=OFF -DBUILD_TESTING=OFF -DFORMWRIGHT_LOCAL_STYLE=OFF
@@ -139,6 +143,8 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: requirements-dev.txt
+      # OpenEXR is required and OpenColorIO optional; Windows gets both from vcpkg.
+      - run: sudo apt-get update && sudo apt-get install -y libopenexr-dev libopencolorio-dev
       - run: python -m pip install -r requirements-dev.txt
       - run: cmake --preset tsan -DFORMWRIGHT_BUILD_VIEWPORT=OFF -DFORMWRIGHT_BUILD_OPENSUBDIV=OFF -DFORMWRIGHT_LOCAL_STYLE=OFF
       - run: cmake --build --preset tsan --parallel 2

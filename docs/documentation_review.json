@@ -1,0 +1,9 @@
+{
+  "source_sha256": "6eff2b73faecd5f2a3d04595a1f9467d3d632570afbfae5badae84bdf6e78b85",
+  "reviewed_documents": [
+    "README.md",
+    "docs/CODE_STYLE.md",
+    "docs/DOCUMENTATION_MAINTENANCE.md"
+  ],
+  "reason": "CI-only change: Linux jobs now install OpenEXR/OpenColorIO as BUILDING.md already instructs, and a tag-triggered release workflow packages the Windows zip (documented in BUILDING.md). README's Download section already describes that zip (unzip anywhere, run formwright_viewport.exe, unsigned warning); DOCUMENTATION_MAINTENANCE.md and CODE_STYLE.md describe the hook and style checks, which are unchanged."
+}
