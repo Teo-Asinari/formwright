@@ -21,7 +21,6 @@
 #include <cctype>
 #include <charconv>
 #include <cmath>
-#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
@@ -176,17 +175,15 @@ cgltf_result read_gltf_file(const cgltf_memory_options * /*memory*/,
     const cgltf_size wanted = size != nullptr && *size != 0 ? *size : on_disk;
     if (wanted > on_disk || wanted > kMaxGltfBytes)
         return cgltf_result_io_error;
-    std::FILE *file = std::fopen(path, "rb");
-    if (file == nullptr)
+    std::ifstream file(file_path, std::ios::binary);
+    if (!file)
         return cgltf_result_file_not_found;
     void *bytes = std::malloc(wanted == 0 ? 1 : wanted);
-    if (bytes == nullptr) {
-        std::fclose(file);
+    if (bytes == nullptr)
         return cgltf_result_out_of_memory;
-    }
-    const bool read_all = std::fread(bytes, 1, wanted, file) == wanted;
-    std::fclose(file);
-    if (!read_all) {
+    file.read(static_cast<char *>(bytes),
+              static_cast<std::streamsize>(wanted));
+    if (static_cast<cgltf_size>(file.gcount()) != wanted) {
         std::free(bytes);
         return cgltf_result_io_error;
     }

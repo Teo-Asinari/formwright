@@ -1,8 +1,8 @@
 {
-  "source_sha256": "5bd5cfe5b54b009269b7cc89460f53a40cddbd1f4dde6d9129623b1980fcc91b",
+  "source_sha256": "d256fc91dd01aeadfc87468f0a4ae46ed90d4aa1799526489f9871287f7728c4",
   "reviewed_documents": [
     "README.md",
     "docs/README.md"
   ],
-  "reason": "glTF import hardening only: buffer files must be regular files within the existing 512 MB cap and hold the declared byteLength. Malformed files were already rejected; this rejects them without a giant allocation. GLTF_COMPATIBILITY and README remain accurate."
+  "reason": "Same glTF reader, now reading through std::ifstream instead of fopen, which MSVC rejects as deprecated under warnings-as-errors. No behaviour change."
 }
