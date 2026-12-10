@@ -55,7 +55,7 @@ nav .links a:hover,nav .links a:focus-visible{color:#fff}
 .ex:nth-of-type(even) figure{order:2}
 .ex figure{margin:0}
 .ex .shot{border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px var(--line),0 18px 40px -24px rgba(0,0,0,.5)}
-.ex .shot img,.ex .shot video{width:100%;height:auto;display:block}
+.ex .shot img{width:100%;height:auto;display:block}
 .kicker{display:inline-block;font-weight:600;font-size:15px;color:var(--vio);margin-bottom:10px}
 .ex ul{margin:14px 0 0;padding-left:20px}
 .ex li{margin-bottom:6px}
@@ -107,7 +107,6 @@ footer p{margin:0;max-width:70ch}
 @media(max-width:900px){.hero .wrap,.ex,.ex:nth-of-type(even),.get .wrap{grid-template-columns:minmax(0,1fr)}.ex:nth-of-type(even) figure{order:0}.strip,.pipe{grid-template-columns:repeat(2,minmax(0,1fr))}.strip div,.pipe li{border-bottom:1px solid var(--line)}.hero h1{font-size:clamp(42px,11vw,80px)}}
 @media(max-width:760px){.vrow{grid-template-columns:minmax(0,1fr)}.tag{display:block}.vshead{grid-template-columns:minmax(0,1fr)}.side.fw{text-align:left}.vsx{justify-self:start}}
 @media(max-width:600px){nav .links{gap:14px;font-size:14px}}
-@media(prefers-reduced-motion:no-preference){.hero .frame img{animation:rise 1.2s cubic-bezier(.2,.7,.2,1) both}@keyframes rise{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}}
 </style>
 </head>
 <body>
@@ -160,8 +159,8 @@ footer p{margin:0;max-width:70ch}
 
     <article class="ex">
       <figure>
-        <div class="shot"><video src="media/blockout.mp4" poster="media/blockout.jpg" width="1600" height="900" autoplay muted loop playsinline preload="metadata" aria-label="A sphere becomes a creature: stamped shapes merge into the clay, clay strips build up, subtract carves, and a torus ring joins through the nose"></video></div>
-        <figcaption class="label">Blocking out from a sphere: stamps, clay strips, subtract, and a ring that joins through the nose.</figcaption>
+        <div class="shot"><img src="img/sculpt.jpg" alt="Formwright in voxel sculpt mode: the bust in the viewport, the Tool panel listing Block Out, Build, Planes, Detail and Adjust brushes" loading="lazy" width="1600" height="900"></div>
+        <figcaption class="label">Voxel sculpt mode on a 150k-triangle museum scan, revoxelised at 5 mm.</figcaption>
       </figure>
       <div>
         <span class="kicker">Voxel sculpting</span>
@@ -178,8 +177,8 @@ footer p{margin:0;max-width:70ch}
 
     <article class="ex">
       <figure>
-        <div class="shot"><video src="media/voxel-paint.mp4" poster="media/voxel-paint.jpg" width="1600" height="900" autoplay muted loop playsinline preload="metadata" aria-label="A smart material coats the creature in mossy stone with relief, then copper horns, glowing blue eyes and a gold nose ring are painted on"></video></div>
-        <figcaption class="label">One click lays mossy stone, relief and all; then copper, glowing eyes and a gold ring, painted into the voxels.</figcaption>
+        <div class="shot"><img src="img/paint.jpg" alt="The bust in material view with a painted harlequin top hat, gold brim, cyan plume and black moustache, the Paint tool active" loading="lazy" width="1600" height="900"></div>
+        <figcaption class="label">The hat was stamped on as volume, then painted: harlequin diamonds in relief, polished gold, glowing cyan, candy-apple gloss.</figcaption>
       </figure>
       <div>
         <span class="kicker">Voxel PBR paint</span>
@@ -196,8 +195,8 @@ footer p{margin:0;max-width:70ch}
 
     <article class="ex">
       <figure>
-        <div class="shot"><video src="media/textured-copy.mp4" poster="media/textured-copy.jpg" width="1600" height="900" autoplay muted loop playsinline preload="metadata" aria-label="Game-Ready Copy decimates the painted creature to 20,000 triangles, unwraps it and bakes its paint; the wireframe and UV Edit views show the result"></video></div>
-        <figcaption class="label">The painted creature becomes a 20,000-triangle copy with 2K maps in about 5 seconds, ready to texture paint.</figcaption>
+        <div class="shot"><img src="img/gameready.jpg" alt="UV Edit view of the textured copy: 198 UV islands packed in the atlas with the painted texture" loading="lazy" width="1600" height="900"></div>
+        <figcaption class="label">The painted bust's textured copy in UV Edit: 198 islands, unwrapped and packed automatically.</figcaption>
       </figure>
       <div>
         <span class="kicker">PBR texture painting</span>
@@ -321,12 +320,5 @@ footer p{margin:0;max-width:70ch}
     <p>Formwright is licensed under GPL-3.0. Bust scan: George Washington after Jean-Antoine Houdon, National Portrait Gallery, Smithsonian Institution, released CC0. Blender is a trademark of the Blender Foundation; Formwright is not affiliated with it.</p>
   </div>
 </footer>
-<script>
-// Demo clips loop silently; with reduced motion they wait for a click.
-if (matchMedia('(prefers-reduced-motion: reduce)').matches)
-  for (const v of document.querySelectorAll('video[autoplay]')) {
-    v.removeAttribute('autoplay'); v.pause(); v.controls = true;
-  }
-</script>
 </body>
 </html>
