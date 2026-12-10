@@ -1,9 +1,9 @@
 {
-  "source_sha256": "b524cbee78bdfa455d62541436d081b101ac29be45689b4b46a9dacee1a807a2",
+  "source_sha256": "dc7f6a7bcf5ddc34d51cf3ae8bf7d53aa8454c88a25c63f999381073d1e9c98f",
   "reviewed_documents": [
     "README.md",
     "docs/CODE_STYLE.md",
     "docs/DOCUMENTATION_MAINTENANCE.md"
   ],
-  "reason": "CI-only: Linux jobs build without -Werror until the code is warning-clean under GCC/Clang, with a non-blocking job listing the warnings; the policy is written up in CODE_STYLE.md. README describes using the Windows app and is unaffected; DOCUMENTATION_MAINTENANCE.md covers the docs hook, which is unchanged."
+  "reason": "Packaging fix: the release .sha256 file is written with an LF line ending so sha256sum -c works outside Windows. README, CODE_STYLE.md and DOCUMENTATION_MAINTENANCE.md describe nothing about the checksum format and stay accurate."
 }

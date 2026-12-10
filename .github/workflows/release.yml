@@ -96,7 +96,9 @@ jobs:
 
           python scripts/release_manifest.py --artifact-root $out --output "$out\release-manifest.json" --preset windows-release
           Compress-Archive -Path $out -DestinationPath "dist\$name.zip"
-          (Get-FileHash "dist\$name.zip" -Algorithm SHA256).Hash.ToLower() + "  $name.zip" | Out-File -Encoding ascii "dist\$name.zip.sha256"
+          # LF only, so `sha256sum -c` works on Linux and macOS too.
+          $hash = (Get-FileHash "dist\$name.zip" -Algorithm SHA256).Hash.ToLower()
+          [IO.File]::WriteAllText("$PWD\dist\$name.zip.sha256", "$hash  $name.zip`n")
           Get-ChildItem dist -File | Format-Table Name, Length
           "package=$name" >> $env:GITHUB_OUTPUT
 
