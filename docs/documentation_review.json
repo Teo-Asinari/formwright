@@ -1,9 +1,8 @@
 {
-  "source_sha256": "18ca5b681fb4bbdf9ae160c533494ede52cc41c1803e60b17499b71f3a71ec26",
+  "source_sha256": "5bd5cfe5b54b009269b7cc89460f53a40cddbd1f4dde6d9129623b1980fcc91b",
   "reviewed_documents": [
     "README.md",
-    "docs/CODE_STYLE.md",
-    "docs/DOCUMENTATION_MAINTENANCE.md"
+    "docs/README.md"
   ],
-  "reason": "CI only: ctest runs exclude perf-labelled frame-time budgets on shared runners. No process the docs describe changes."
+  "reason": "glTF import hardening only: buffer files must be regular files within the existing 512 MB cap and hold the declared byteLength. Malformed files were already rejected; this rejects them without a giant allocation. GLTF_COMPATIBILITY and README remain accurate."
 }

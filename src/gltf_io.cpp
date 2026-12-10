@@ -21,6 +21,8 @@
 #include <cctype>
 #include <charconv>
 #include <cmath>
+#include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <fstream>
 #include <iomanip>
@@ -32,6 +34,7 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <system_error>
 #include <tuple>
 #include <unordered_map>
 
@@ -154,6 +157,44 @@ void write_gltf_bsdf(std::ostream &json, const BsdfInputs &b, bool texture) {
 // unaligned load before cgltf_validate gets a chance to reject it.
 constexpr std::uint64_t kMaxGltfBytes = 512ULL * 1024ULL * 1024ULL;
 constexpr cgltf_size kMaxAccessorElements = 64ULL * 1024ULL * 1024ULL;
+
+// cgltf's own reader opens whatever a buffer URI names. An empty URI names
+// the glTF's folder, which fopen opens on Linux and ftell sizes at 2^63, so
+// the reader asked for an exabyte. This one reads regular files only, never
+// past kMaxGltfBytes, and never a byteLength the file does not hold. It
+// allocates with malloc, which cgltf's default release frees.
+cgltf_result read_gltf_file(const cgltf_memory_options * /*memory*/,
+                            const cgltf_file_options * /*file*/,
+                            const char *path, cgltf_size *size, void **data) {
+    std::error_code error;
+    const std::filesystem::path file_path(path);
+    if (!std::filesystem::is_regular_file(file_path, error))
+        return cgltf_result_file_not_found;
+    const auto on_disk = std::filesystem::file_size(file_path, error);
+    if (error)
+        return cgltf_result_io_error;
+    const cgltf_size wanted = size != nullptr && *size != 0 ? *size : on_disk;
+    if (wanted > on_disk || wanted > kMaxGltfBytes)
+        return cgltf_result_io_error;
+    std::FILE *file = std::fopen(path, "rb");
+    if (file == nullptr)
+        return cgltf_result_file_not_found;
+    void *bytes = std::malloc(wanted == 0 ? 1 : wanted);
+    if (bytes == nullptr) {
+        std::fclose(file);
+        return cgltf_result_out_of_memory;
+    }
+    const bool read_all = std::fread(bytes, 1, wanted, file) == wanted;
+    std::fclose(file);
+    if (!read_all) {
+        std::free(bytes);
+        return cgltf_result_io_error;
+    }
+    if (size != nullptr)
+        *size = wanted;
+    *data = bytes;
+    return cgltf_result_success;
+}
 
 void preflight_gltf_file(const std::filesystem::path &path) {
     std::error_code ec;
@@ -2054,6 +2095,7 @@ PreviewScene import_gltf(const std::filesystem::path &path,
     GltfImportReport &out_report = report ? *report : local;
 
     cgltf_options parse_options{};
+    parse_options.file.read = read_gltf_file;
     cgltf_data *raw = nullptr;
     const auto path_string = path.string();
     preflight_gltf_file(path);
