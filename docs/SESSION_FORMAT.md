@@ -17,6 +17,11 @@ and replaying its events in order, so a session stores what was done, not
 what it produced. That keeps a session to kilobytes or megabytes; the
 snapshot is the large part.
 
+`scripts/render_session.py` renders a session as a video: a headless
+Formwright replays it while capturing at a fixed frame rate, with the
+camera's recorded moves smoothed to one pose a frame, so the video is
+smooth however slowly the frames drew.
+
 Read a session from Python with the `zstandard` package:
 
 ```python
@@ -79,8 +84,16 @@ and `view` [w, h].
   `spacing`, `falloff`, `invert`, `symmetry_x/y/z`, `auto_mask_topology`,
   `pressure_gamma`, `pressure_size`;
 - voxel sculpt: `mode` (dcc::SculptBrushMode), `radius`, `strength`,
-  `spacing`, `falloff`, `invert`, `symmetry_x`, `tool`, `stroke_mode`,
-  `voxel_size`;
+  `spacing`, `falloff`, `invert`, `symmetry_x`, `tool` (0 brush, 1 stamp,
+  2 tube, 3 paint, 4 grab), `stroke_mode`, `voxel_size`; and what the
+  stroke paints, so picking a material between strokes replays: `armed`
+  and `channel_values` as for paint, `material` (the brush material's
+  name, for readers), `pattern` (the library material or texture set's
+  file name, "" for none), `pattern_size`, `pattern_relief`,
+  `pattern_height`, `detail`, `detail_depth`, `detail_size`, `paint_clay`,
+  `paint_surface`, `paint_depth`, `relief_erase`, `tube_subtract`,
+  `tube_taper`. Sessions recorded before these were kept lack them, and
+  replay paints those strokes with the current material;
 - paint: `radius` (pixels), `hardness`, `opacity`, `spacing`, `channel`,
   `armed` (per channel), `channel_values` (h, s, v, scalar per channel),
   `layer`.

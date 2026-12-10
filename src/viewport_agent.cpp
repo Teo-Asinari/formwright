@@ -98,9 +98,12 @@ constexpr MethodDoc kMethods[]{
     {"view_lock", "on: bool",
      "on: every frame is drawn from the camera as it is now, while strokes "
      "still replay from their own cameras; off: back to the working camera"},
-    {"glide", "frames: number, yaw?, pitch?, distance?, target?: [x, y, z]",
+    {"glide",
+     "frames: number, yaw?, pitch?, distance?, target?: [x, y, z] | poses: "
+     "[[x, y, z, yaw, pitch, distance]]",
      "eases the camera to the given pose over that many frames, one step a "
-     "frame; answers when it arrives"},
+     "frame, or takes the poses one a frame (a recorded path); answers when "
+     "it arrives"},
     {"wait", "frames: number", "lets frames pass"},
     {"propose", "label: string",
      "holds what follows for the user: a proposal they keep (Enter) or "
@@ -1481,7 +1484,37 @@ void op_view_lock(Viewport &v, Request &r) {
 
 // A camera move made in the app, a step each frame, so a recording gets one
 // even step per frame rather than whatever the agent's requests manage.
+// One pose a frame: a camera path worked out by the caller, such as a
+// recorded orbit smoothed to the capture's rate.
+void glide_along(Viewport &v, Request &r) {
+    const auto &list = r.body["poses"];
+    auto poses = std::make_shared<std::vector<std::array<float, 6>>>();
+    for (std::size_t i = 0; i < list.size() && i < 60000; ++i) {
+        std::array<float, 6> pose{};
+        for (std::size_t k = 0; k < pose.size(); ++k)
+            pose[k] = static_cast<float>(list[i][k].num());
+        poses->push_back(pose);
+    }
+    if (poses->empty())
+        throw std::runtime_error("glide: poses is empty");
+    auto step = std::make_shared<std::size_t>(0);
+    r.steps.push_back({[&v, poses, step] {
+        const auto &p = (*poses)[(*step)++];
+        v.target = {p[0], p[1], p[2]};
+        v.yaw = p[3];
+        v.pitch = p[4];
+        v.distance = std::max(p[5], Viewport::kMinDistance);
+        return *step >= poses->size();
+    }});
+    settle(r, 1);
+    reply_with(r, "{}");
+}
+
 void op_glide(Viewport &v, Request &r) {
+    if (r.body.has("poses")) {
+        glide_along(v, r);
+        return;
+    }
     const int frames =
         std::clamp(static_cast<int>(r.body["frames"].num(30)), 1, 6000);
     struct Pose {

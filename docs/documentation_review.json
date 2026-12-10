@@ -1,19 +1,11 @@
 {
-  "source_sha256": "f079913a72a6ebaed199b509bc3cb319ce9a628a1f2ebdc9d72067698c10015b",
+  "source_sha256": "637c7256729db57df11516dbb7823c8912c8326076192bdc621bb1e799169c0e",
   "reviewed_documents": [
     "README.md",
     "docs/AGENT_DRIVEN_WORKFLOW.md",
     "docs/AGENT_PROTOCOL.md",
-    "docs/PBR_PAINTING.md",
-    "docs/PROJECT_FORMAT.md",
-    "docs/RAY_TRACING_PARITY.md",
     "docs/README.md",
-    "docs/RENDER_OUTPUT.md",
-    "docs/SURFACE_SCULPTING.md",
-    "docs/UV_ATLAS_NOTES.md",
-    "docs/VIEWPORT_UX.md",
-    "docs/VOXEL_SCULPTING.md",
-    "docs/painting-sculpting.md"
+    "docs/VIEWPORT_UX.md"
   ],
-  "reason": "Warning fixes only (GCC -Wall -Wextra -Wconversion -Wsign-conversion -Wshadow under -Werror): default member initialisers, size_t loop counters and index helpers, renamed shadowing locals and lambda parameters, removal of unused functions and variables, and one nested ternary rewritten as ifs. No behaviour, format or interface change; README, user guide, PBR_PAINTING, VIEWPORT_UX and docs/README remain accurate."
+  "reason": "Session recorder now stores voxel stroke material/tube state; replay restores it; agent glide takes per-frame poses; new scripts/render_session.py. SESSION_FORMAT.md and AGENT_DRIVEN_WORKFLOW.md updated; user guide and README unaffected (no UI or shortcut change)."
 }

@@ -80,6 +80,18 @@ dcc::rec::Json Viewport::rec_camera() const {
 // with and a dataset knows what was chosen.
 dcc::rec::Json Viewport::rec_brush() const {
     dcc::rec::Json b;
+    // The paint channels: which are armed, and each one's value.
+    const auto channels = [this](dcc::rec::Json &out) {
+        std::vector<double> armed, values;
+        for (std::size_t c = 0; c < kChannelCount; ++c) {
+            armed.push_back(channel_armed[c] ? 1.0 : 0.0);
+            const auto &hsv = channel_hsv[c];
+            values.insert(values.end(),
+                          {hsv.h, hsv.s, hsv.v, channel_scalar[c]});
+        }
+        out.nums("armed", armed)
+            .nums("channel_values", values); // h s v scalar, per channel
+    };
     if (sculpt_on && surface_mode) {
         const auto &s = surface_brush;
         b.integer("mode", static_cast<int>(s.mode))
@@ -115,24 +127,106 @@ dcc::rec::Json Viewport::rec_brush() const {
             .integer("tool", static_cast<int>(sculpt_tool))
             .integer("stroke_mode", static_cast<int>(sculpt_stroke_mode))
             .num("voxel_size", sculpt_voxel_size);
+        // What the stroke paints: the Paint tool, and clay that carries
+        // material. Picking a library material between strokes changes
+        // only these, so without them a replay paints whatever is current.
+        channels(b);
+        const auto look = voxel_look();
+        b.str("pattern", voxel_pattern_name())
+            .num("pattern_size", look.pattern_size)
+            .num("pattern_relief", look.pattern_relief)
+            .boolean("pattern_height", look.pattern_height)
+            .integer("detail", look.detail)
+            .num("detail_depth", look.detail_depth)
+            .num("detail_size", look.detail_size)
+            .boolean("paint_clay", look.paint_clay)
+            .boolean("paint_surface", look.paint_surface)
+            .num("paint_depth", look.paint_depth)
+            .boolean("relief_erase", look.relief_erase)
+            .boolean("tube_subtract", look.tube_subtract)
+            .boolean("tube_taper", look.tube_taper);
+        // A picked material has loaded the library; its name is for
+        // readers of the session, as replay goes by the channels.
+        if (look.material_index >= 0 &&
+            static_cast<std::size_t>(look.material_index) <
+                brush_materials.size())
+            b.str(
+                "material",
+                brush_materials[static_cast<std::size_t>(look.material_index)]
+                    .name);
     } else {
-        std::vector<double> armed, values;
-        for (std::size_t c = 0; c < kChannelCount; ++c) {
-            armed.push_back(channel_armed[c] ? 1.0 : 0.0);
-            const auto &hsv = channel_hsv[c];
-            values.insert(values.end(),
-                          {hsv.h, hsv.s, hsv.v, channel_scalar[c]});
-        }
         b.num("radius", brush_radius)
             .num("hardness", brush_hardness)
             .num("opacity", brush_opacity)
             .num("spacing", brush_spacing)
-            .integer("channel", static_cast<std::int64_t>(paint_channel))
-            .nums("armed", armed)
-            .nums("channel_values", values) // h s v scalar, per channel
-            .integer("layer", static_cast<std::int64_t>(paint.active_layer));
+            .integer("channel", static_cast<std::int64_t>(paint_channel));
+        channels(b);
+        b.integer("layer", static_cast<std::int64_t>(paint.active_layer));
     }
     return b;
+}
+
+Viewport::VoxelLook Viewport::voxel_look() const {
+    VoxelLook look;
+    look.pattern = voxel_pattern;
+    look.detail = voxel_detail;
+    look.material_index = brush_material_index;
+    look.pattern_size = voxel_pattern_size;
+    look.pattern_relief = voxel_pattern_relief;
+    look.detail_depth = voxel_detail_depth;
+    look.detail_size = voxel_detail_size;
+    look.paint_depth = voxel_paint_depth;
+    look.pattern_height = voxel_pattern_height;
+    look.paint_clay = voxel_paint_clay;
+    look.paint_surface = voxel_paint_surface;
+    look.relief_erase = voxel_relief_erase;
+    look.tube_subtract = tube_subtract;
+    look.tube_taper = tube_pressure_taper;
+    return look;
+}
+
+void Viewport::set_voxel_look(const VoxelLook &look) {
+    voxel_pattern = look.pattern;
+    voxel_detail = look.detail;
+    brush_material_index = look.material_index;
+    voxel_pattern_size = look.pattern_size;
+    voxel_pattern_relief = look.pattern_relief;
+    voxel_detail_depth = look.detail_depth;
+    voxel_detail_size = look.detail_size;
+    voxel_paint_depth = look.paint_depth;
+    voxel_pattern_height = look.pattern_height;
+    voxel_paint_clay = look.paint_clay;
+    voxel_paint_surface = look.paint_surface;
+    voxel_relief_erase = look.relief_erase;
+    tube_subtract = look.tube_subtract;
+    tube_pressure_taper = look.tube_taper;
+}
+
+std::string Viewport::voxel_pattern_name() const {
+    if (voxel_pattern <= 0)
+        return {};
+    const auto k = static_cast<std::size_t>(voxel_pattern) - 1;
+    const auto library = material_library();
+    if (k < library.size())
+        return library[k].filename().string();
+    const auto sets = texture_set_library();
+    return k - library.size() < sets.size()
+               ? sets[k - library.size()].filename().string()
+               : std::string();
+}
+
+int Viewport::voxel_pattern_by_name(const std::string &name) const {
+    if (name.empty())
+        return 0;
+    const auto library = material_library();
+    for (std::size_t k = 0; k < library.size(); ++k)
+        if (library[k].filename().string() == name)
+            return static_cast<int>(k + 1);
+    const auto sets = texture_set_library();
+    for (std::size_t k = 0; k < sets.size(); ++k)
+        if (sets[k].filename().string() == name)
+            return static_cast<int>(library.size() + k + 1);
+    return -1;
 }
 
 void Viewport::toggle_recording() {

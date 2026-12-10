@@ -89,7 +89,7 @@ everything the keyboard and mouse can do.
 | `stroke` | Strokes as `points` `[[x, y, pressure]]` over a `duration`, or `samples` exactly as a session records them. They run in the current mode, on the current object. Pass `brush: {"invert": true}` to subtract |
 | `screenshot` | The next frame as a PNG |
 | `record` | Every frame as `frame_NNNNNN.png` in a folder (`path`, or the inbox's `recordings`), with `frames.txt` giving each frame's milliseconds since the start, until `record` with `stop: true`. Headless runs are 1600 x 1000 unless `FORMWRIGHT_HEADLESS_SIZE` (for example `1920x1080`) says otherwise. For demo videos: frames are read back on the GL thread and encoded on workers. With `fps` (for example 30) each captured frame is a fixed 1/fps of the video's time: strokes replay and the tube advances on that clock, so the video plays smoothly however long a frame took to render |
-| `glide` | Eases the camera to `yaw`, `pitch`, `distance` and `target` over `frames`, one step a frame |
+| `glide` | Eases the camera to `yaw`, `pitch`, `distance` and `target` over `frames`, one step a frame; or, with `poses` (`[[x, y, z, yaw, pitch, distance]]`), takes one pose a frame, as `scripts/render_session.py` does for a recorded orbit |
 | `view_lock` | `on: true` shows the current view from then on while the working camera moves unseen, so strokes can be made from other angles in a single-angle video; `on: false` releases it |
 | `wait` | Lets frames pass |
 | `contributions` | The contribution log (see below): the latest entries (`limit`, 50) and totals by author and type |

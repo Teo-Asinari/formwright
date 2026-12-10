@@ -114,6 +114,7 @@ void Viewport::begin_replay(std::unique_ptr<Replay> r, double speed,
     r->saved_channel_armed = channel_armed;
     r->saved_channel_hsv = channel_hsv;
     r->saved_channel_scalar = channel_scalar;
+    r->saved_voxel_look = voxel_look();
     if (replay_pen_event == 0)
         replay_pen_event = SDL_RegisterEvents(1);
     // Scripted strokes while frames are captured are a demo being filmed:
@@ -156,6 +157,8 @@ void Viewport::stop_replay(const std::string &why) {
     channel_armed = r.saved_channel_armed;
     channel_hsv = r.saved_channel_hsv;
     channel_scalar = r.saved_channel_scalar;
+    set_voxel_look(r.saved_voxel_look);
+    sync_clay_material();
 #if FORMWRIGHT_HAS_PEN
     tablet = {};
 #endif
@@ -165,6 +168,10 @@ void Viewport::stop_replay(const std::string &why) {
     if (r.skipped > 0)
         note += ", " + std::to_string(r.skipped) +
                 " skipped (made in another mode or on another object)";
+    if (r.missing_patterns > 0)
+        note += ", " + std::to_string(r.missing_patterns) +
+                " with a pattern this library lacks (painted with the "
+                "current one)";
     const bool scripted = r.by_agent;
     replay.reset();
     // A scripted stroke while frames are being captured is a demo being
@@ -206,6 +213,21 @@ void Viewport::apply_replay_stroke(const ReplayStroke &s) {
     const auto &b = s.brush;
     const auto f = [&](const char *key, float fallback) {
         return static_cast<float>(b[key].num(fallback));
+    };
+    // The paint channels, where the stroke recorded them; a key it lacks
+    // leaves the current value.
+    const auto channels = [&] {
+        for (std::size_t ch = 0; ch < kChannelCount; ++ch) {
+            channel_armed[ch] =
+                b["armed"][ch].num(channel_armed[ch] ? 1.0 : 0.0) != 0.0;
+            const auto &v = b["channel_values"];
+            channel_hsv[ch] = {
+                static_cast<float>(v[ch * 4].num(channel_hsv[ch].h)),
+                static_cast<float>(v[ch * 4 + 1].num(channel_hsv[ch].s)),
+                static_cast<float>(v[ch * 4 + 2].num(channel_hsv[ch].v))};
+            channel_scalar[ch] =
+                static_cast<float>(v[ch * 4 + 3].num(channel_scalar[ch]));
+        }
     };
     if (s.mode == "sculpt_surface") {
         auto &sb = surface_brush;
@@ -253,6 +275,37 @@ void Viewport::apply_replay_stroke(const ReplayStroke &s) {
         sculpt_stroke_mode = static_cast<SculptStroke>(static_cast<int>(
             b["stroke_mode"].num(static_cast<int>(sculpt_stroke_mode))));
         sculpt_invert = false;
+        // What it paints and the tube's switches. Sessions recorded before
+        // these were kept lack them, and paint with the current material.
+        channels();
+        auto look = voxel_look();
+        if (b.has("pattern")) {
+            const int pattern = voxel_pattern_by_name(b["pattern"].str());
+            if (pattern >= 0)
+                look.pattern = pattern;
+            else if (replay)
+                ++replay->missing_patterns; // kept: the current pattern
+        }
+        look.pattern_size = f("pattern_size", look.pattern_size);
+        look.pattern_relief = f("pattern_relief", look.pattern_relief);
+        look.pattern_height = b["pattern_height"].yes(look.pattern_height);
+        look.detail = static_cast<int>(b["detail"].num(look.detail));
+        look.detail_depth = f("detail_depth", look.detail_depth);
+        look.detail_size = f("detail_size", look.detail_size);
+        look.paint_clay = b["paint_clay"].yes(look.paint_clay);
+        look.paint_surface = b["paint_surface"].yes(look.paint_surface);
+        look.paint_depth = f("paint_depth", look.paint_depth);
+        look.relief_erase = b["relief_erase"].yes(look.relief_erase);
+        look.tube_subtract = b["tube_subtract"].yes(look.tube_subtract);
+        look.tube_taper = b["tube_taper"].yes(look.tube_taper);
+        if (b.has("material")) {
+            look.material_index = -1;
+            for (std::size_t k = 0; k < brush_materials.size(); ++k)
+                if (brush_materials[k].name == b["material"].str())
+                    look.material_index = static_cast<int>(k);
+        }
+        set_voxel_look(look);
+        sync_clay_material();
     } else if (s.mode == "paint") {
         brush_radius = f("radius", brush_radius);
         brush_hardness = f("hardness", brush_hardness);
@@ -262,17 +315,7 @@ void Viewport::apply_replay_stroke(const ReplayStroke &s) {
             std::min<std::size_t>(static_cast<std::size_t>(b["channel"].num(
                                       static_cast<double>(paint_channel))),
                                   kChannelCount - 1);
-        for (std::size_t ch = 0; ch < kChannelCount; ++ch) {
-            channel_armed[ch] =
-                b["armed"][ch].num(channel_armed[ch] ? 1.0 : 0.0) != 0.0;
-            const auto &v = b["channel_values"];
-            channel_hsv[ch] = {
-                static_cast<float>(v[ch * 4].num(channel_hsv[ch].h)),
-                static_cast<float>(v[ch * 4 + 1].num(channel_hsv[ch].s)),
-                static_cast<float>(v[ch * 4 + 2].num(channel_hsv[ch].v))};
-            channel_scalar[ch] =
-                static_cast<float>(v[ch * 4 + 3].num(channel_scalar[ch]));
-        }
+        channels();
         const auto layer = static_cast<std::size_t>(
             b["layer"].num(static_cast<double>(paint.active_layer)));
         if (layer < paint.layers.size())

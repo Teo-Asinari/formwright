@@ -2563,7 +2563,7 @@ struct Viewport {
             0.35F, // Scrape
             0.3F,  // Fill
             0.3F,  // Height Stamp
-    };
+        };
     std::array<float, dcc::kSculptBrushModeCount> voxel_brush_strength =
         kVoxelBrushStrength;
     // Switch the voxel brush, storing the old one's strength and taking the
@@ -2600,7 +2600,7 @@ struct Viewport {
             0.35F, // Multiplane Scrape
             0.2F,  // Clay Thumb
             0.3F,  // Layer
-    };
+        };
     std::array<float, dcc::kSurfaceBrushCount> surface_brush_strength =
         kSurfaceBrushStrength;
     void set_surface_brush_mode(dcc::SurfaceBrushMode mode);
@@ -3390,6 +3390,24 @@ struct Viewport {
     std::string rec_mode() const;
     dcc::rec::Json rec_camera() const;
     dcc::rec::Json rec_brush() const;
+    // The library material or texture set voxel_pattern numbers, by file
+    // name ("" for none), and back: a session names its pattern so it still
+    // finds it once the library has grown.
+    [[nodiscard]] std::string voxel_pattern_name() const;
+    [[nodiscard]] int voxel_pattern_by_name(const std::string &name) const;
+    // What a voxel stroke paints and how a tube is shaped, beyond the brush
+    // itself: the paint channels, the library pattern, relief and detail,
+    // and the tube's switches. Each voxel stroke records it, so a session
+    // replays with the material that was picked at the time.
+    struct VoxelLook {
+        int pattern{}, detail{}, material_index{-1};
+        float pattern_size{}, pattern_relief{}, detail_depth{}, detail_size{},
+            paint_depth{};
+        bool pattern_height{}, paint_clay{}, paint_surface{}, relief_erase{},
+            tube_subtract{}, tube_taper{};
+    };
+    [[nodiscard]] VoxelLook voxel_look() const;
+    void set_voxel_look(const VoxelLook &look);
     void toggle_recording();
     void record_input(const SDL_Event &event);
     void record_frame();
@@ -3407,7 +3425,8 @@ struct Viewport {
     struct Replay {
         std::vector<ReplayStroke> strokes;
         bool by_agent = false; // the contribution log's author
-        std::size_t next = 0, sample = 0, replayed = 0, skipped = 0;
+        std::size_t next = 0, sample = 0, replayed = 0, skipped = 0,
+                    missing_patterns = 0;
         enum class Phase {
             between,
             pushing,
@@ -3428,6 +3447,7 @@ struct Viewport {
         std::array<bool, kChannelCount> saved_channel_armed{};
         std::array<dcc::ColorHsv, kChannelCount> saved_channel_hsv{};
         std::array<float, kChannelCount> saved_channel_scalar{};
+        VoxelLook saved_voxel_look{};
     };
     std::unique_ptr<Replay> replay;
     std::deque<std::array<float, 3>> replay_pen;
