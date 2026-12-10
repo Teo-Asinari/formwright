@@ -1,9 +1,9 @@
 {
-  "source_sha256": "6acb4363bca5ba8edcd544148eb1c7a9251ad54b389953d7e1dd88ac24fff0da",
+  "source_sha256": "1b9378342bc3e2ee61fc1ba0095c55a8e57cbf9d7b40930adae5257d880488f6",
   "reviewed_documents": [
     "README.md",
     "docs/CODE_STYLE.md",
     "docs/DOCUMENTATION_MAINTENANCE.md"
   ],
-  "reason": "Release workflow only: the release ctest run now excludes perf-labelled frame-time budgets. BUILDING.md's publishing section describes running the tests without naming labels, and CODE_STYLE / DOCUMENTATION_MAINTENANCE are unaffected."
+  "reason": "CI only: the per-commit documentation check skips tag pushes, which add no commits and have no before revision. DOCUMENTATION_MAINTENANCE and CODE_STYLE describe the check's purpose, which is unchanged."
 }

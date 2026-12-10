@@ -19,7 +19,10 @@ jobs:
         with:
           python-version: "3.12"
       - run: python scripts/test_docs.py
+      # A tag push adds no commits (its branch push checked them) and has no
+      # "before" revision, so the check would walk the whole history.
       - name: Check documentation for each new commit
+        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
         env:
           DOCS_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: python scripts/check_docs.py --base "$DOCS_BASE"
