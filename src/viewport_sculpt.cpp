@@ -1974,9 +1974,9 @@ void Viewport::sculpt_dab_at(int mx, int my) {
             if (const auto on_plane = tube_plane_point(origin, direction)) {
                 // Push: as far into the view as the pointer has travelled.
                 grab_target = grab_push ? [&] {
-                    const auto drag = sub(*on_plane, tube_anchor);
+                    const auto pull = sub(*on_plane, tube_anchor);
                     return add(tube_anchor, scale(normalize(tube_plane),
-                                                  std::sqrt(dot(drag, drag))));
+                                                  std::sqrt(dot(pull, pull))));
                 }()
                                         : *on_plane;
                 grab_pending = true;
@@ -3886,9 +3886,9 @@ void Viewport::sculpt_key(SDL_Keycode key, bool ctrl, bool shift, bool alt) {
                         [this, selection_radius, known](dcc::Vec3 point) {
                             if (!voxel_selection_source)
                                 return 0.F;
-                            const std::array<float, 3> key{point.x, point.y,
-                                                           point.z};
-                            if (const auto at = known->find(key);
+                            const std::array<float, 3> probe{point.x, point.y,
+                                                             point.z};
+                            if (const auto at = known->find(probe);
                                 at != known->end())
                                 return at->second;
                             const auto vertex =
@@ -3902,7 +3902,7 @@ void Viewport::sculpt_key(SDL_Keycode key, bool ctrl, bool shift, bool alt) {
                             // growing without end.
                             if (known->size() > 4'000'000)
                                 known->clear();
-                            known->emplace(key, mask);
+                            known->emplace(probe, mask);
                             return mask;
                         });
                 delete_surface_gpu();

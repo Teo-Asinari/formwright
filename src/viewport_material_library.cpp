@@ -789,8 +789,8 @@ bool Viewport::material_library_event(const SDL_Event &event) {
     if (event.type != SDL_MOUSEBUTTONDOWN)
         return false;
     int mx{}, my{};
-    scale_mouse(formwright_sdl::button_x(event), formwright_sdl::button_y(event),
-                mx, my);
+    scale_mouse(formwright_sdl::button_x(event),
+                formwright_sdl::button_y(event), mx, my);
     const float px = static_cast<float>(mx), py = static_cast<float>(my);
     const auto box = material_library_layout();
     if (!inside(box, px, py)) {
@@ -1029,8 +1029,8 @@ void Viewport::apply_voxel_smart_material(const std::filesystem::path &path) {
     job.result =
         std::async(std::launch::async, [material = std::move(material),
                                         field = std::move(field), options] {
-            const auto surface = dcc::measure_voxel_surface(field, options);
-            return dcc::lay_smart_material_on_voxels(material, surface,
+            const auto measured = dcc::measure_voxel_surface(field, options);
+            return dcc::lay_smart_material_on_voxels(material, measured,
                                                      options);
         });
     say("Laying " + job.name + " over the sculpt...");

@@ -27,6 +27,10 @@
 namespace dcc {
 namespace {
 
+// Raster, skyline and footprint indices are ints the code has already
+// checked are non-negative; this is the one place they become sizes.
+constexpr std::size_t ix(int i) { return static_cast<std::size_t>(i); }
+
 using Index = std::uint32_t;
 using Point = std::array<double, 2>;
 
@@ -124,11 +128,11 @@ Footprint footprint(const Chart &chart, double scale, int turn, int pad) {
                                     static_cast<std::size_t>(f.height));
     const auto mark = [&](int x, int y) {
         if (x >= 0 && y >= 0 && x < f.width && y < f.height)
-            cells[static_cast<std::size_t>(y) * f.width + x] = 1;
+            cells[ix(y) * ix(f.width) + ix(x)] = 1;
     };
     for (const auto &t : chart.triangles) {
         std::array<Point, 3> q;
-        for (int k = 0; k < 3; ++k) {
+        for (std::size_t k = 0; k < 3; ++k) {
             const auto r = turned(t[k], turn);
             q[k] = {r[0] * scale - f.offset[0], r[1] * scale - f.offset[1]};
         }
@@ -165,22 +169,22 @@ Footprint footprint(const Chart &chart, double scale, int turn, int pad) {
     std::vector<std::uint8_t> grown(cells.size());
     for (int y = 0; y < f.height; ++y)
         for (int x = 0; x < f.width; ++x) {
-            if (!cells[static_cast<std::size_t>(y) * f.width + x])
+            if (!cells[ix(y) * ix(f.width) + ix(x)])
                 continue;
             for (int dy = -grow; dy <= grow; ++dy)
                 for (int dx = -grow; dx <= grow; ++dx) {
                     const int gx = x + dx, gy = y + dy;
                     if (gx >= 0 && gy >= 0 && gx < f.width && gy < f.height)
-                        grown[static_cast<std::size_t>(gy) * f.width + gx] = 1;
+                        grown[ix(gy) * ix(f.width) + ix(gx)] = 1;
                 }
         }
-    f.bottom.assign(f.width, f.height);
-    f.top.assign(f.width, -1);
+    f.bottom.assign(ix(f.width), f.height);
+    f.top.assign(ix(f.width), -1);
     for (int y = 0; y < f.height; ++y)
         for (int x = 0; x < f.width; ++x)
-            if (grown[static_cast<std::size_t>(y) * f.width + x]) {
-                f.bottom[x] = std::min(f.bottom[x], y);
-                f.top[x] = std::max(f.top[x], y);
+            if (grown[ix(y) * ix(f.width) + ix(x)]) {
+                f.bottom[ix(x)] = std::min(f.bottom[ix(x)], y);
+                f.top[ix(x)] = std::max(f.top[ix(x)], y);
             }
     return f;
 }
@@ -195,7 +199,7 @@ int pack_at(const std::vector<Chart> &charts, std::span<const Index> order,
             double scale, int side, int pad,
             std::vector<Placement> &placements,
             std::vector<Footprint> &chosen) {
-    std::vector<int> skyline(side, 0);
+    std::vector<int> skyline(ix(side), 0);
     int height = 0;
     placements.assign(charts.size(), {});
     chosen.assign(charts.size(), {});
@@ -211,13 +215,15 @@ int pack_at(const std::vector<Chart> &charts, std::span<const Index> order,
             for (int x = 0; x + print.width <= side; ++x) {
                 int y = 0;
                 for (int k = 0; k < print.width; ++k)
-                    if (print.bottom[k] <= print.top[k])
-                        y = std::max(y, skyline[x + k] - print.bottom[k]);
+                    if (print.bottom[ix(k)] <= print.top[ix(k)])
+                        y = std::max(y,
+                                     skyline[ix(x + k)] - print.bottom[ix(k)]);
                 long long top = 0, waste = 0;
                 for (int k = 0; k < print.width; ++k)
-                    if (print.bottom[k] <= print.top[k]) {
-                        top = std::max<long long>(top, y + print.top[k] + 1);
-                        waste += y + print.bottom[k] - skyline[x + k];
+                    if (print.bottom[ix(k)] <= print.top[ix(k)]) {
+                        top =
+                            std::max<long long>(top, y + print.top[ix(k)] + 1);
+                        waste += y + print.bottom[ix(k)] - skyline[ix(x + k)];
                     }
                 if (top < best_top ||
                     (top == best_top && waste < best_waste)) {
@@ -231,9 +237,10 @@ int pack_at(const std::vector<Chart> &charts, std::span<const Index> order,
         if (best_top == std::numeric_limits<long long>::max())
             return std::numeric_limits<int>::max(); // too wide
         for (int k = 0; k < best_print.width; ++k)
-            if (best_print.bottom[k] <= best_print.top[k])
-                skyline[best.x + k] = std::max(skyline[best.x + k],
-                                               best.y + best_print.top[k] + 1);
+            if (best_print.bottom[ix(k)] <= best_print.top[ix(k)])
+                skyline[ix(best.x + k)] =
+                    std::max(skyline[ix(best.x + k)],
+                             best.y + best_print.top[ix(k)] + 1);
         height = std::max(height, static_cast<int>(best_top));
         placements[c] = best;
         chosen[c] = std::move(best_print);
@@ -256,7 +263,7 @@ ChartUnwrap pack_charts_skyline(const ChartUnwrap &unwrap,
         if (c >= unwrap.charts)
             continue;
         std::array<Point, 3> tri;
-        for (int k = 0; k < 3; ++k) {
+        for (std::size_t k = 0; k < 3; ++k) {
             const auto &v = unwrap.vertices[unwrap.indices[t * 3 + k]];
             tri[k] = {v.u, v.v};
             points[c].push_back(tri[k]);
@@ -322,7 +329,7 @@ ChartUnwrap pack_charts_skyline(const ChartUnwrap &unwrap,
         const double cs = std::cos(angles[c]), sn = std::sin(angles[c]);
         const auto &at = best_placements[c];
         const auto &print = best_prints[c];
-        for (int k = 0; k < 3; ++k) {
+        for (std::size_t k = 0; k < 3; ++k) {
             const auto v = out.indices[t * 3 + k];
             if (done[v])
                 continue;

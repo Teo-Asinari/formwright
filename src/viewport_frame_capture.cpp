@@ -52,7 +52,8 @@ void FrameCapture::capture(int fb_w, int fb_h) {
             static_cast<std::uint32_t>(fb_w),
             static_cast<std::uint32_t>(fb_h),
             {}};
-    job.rgba.resize(static_cast<std::size_t>(fb_w) * fb_h * 4);
+    job.rgba.resize(static_cast<std::size_t>(fb_w) *
+                    static_cast<std::size_t>(fb_h) * 4);
     glPixelStorei(GL_PACK_ALIGNMENT, 1);
     glReadPixels(0, 0, fb_w, fb_h, GL_RGBA, GL_UNSIGNED_BYTE, job.rgba.data());
     index << count << ' ' << now_ms() - start_ms << '\n';

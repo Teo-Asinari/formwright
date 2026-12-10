@@ -33,13 +33,14 @@ std::filesystem::path thumbnail_cache_dir() {
     const char *base = SDL_getenv("LOCALAPPDATA");
     if (base == nullptr)
         return {};
-    return std::filesystem::path(base) / "Formwright" / "thumbnails" / "stamps";
+    return std::filesystem::path(base) / "Formwright" / "thumbnails" /
+           "stamps";
 #else
     const char *home = SDL_getenv("HOME");
     if (home == nullptr)
         return {};
-    return std::filesystem::path(home) / ".cache" / "formwright" / "thumbnails" /
-           "stamps";
+    return std::filesystem::path(home) / ".cache" / "formwright" /
+           "thumbnails" / "stamps";
 #endif
 }
 
@@ -413,7 +414,7 @@ void Viewport::draw_stamp_browser(std::vector<UiVertex> &ui) {
     }
     std::size_t owed = 0;
     for (const auto &c : project_credits)
-        owed += c.needs_attribution() ? 1 : 0;
+        owed += c.needs_attribution() ? 1U : 0U;
     ui_text(ui, box.x + kPad, box.credit_y + kRow + 3.F,
             owed == 0 ? std::string("This project owes no credits")
                       : "This project credits " + std::to_string(owed) +
@@ -503,8 +504,8 @@ bool Viewport::stamp_browser_event(const SDL_Event &event) {
     if (event.type != SDL_MOUSEBUTTONDOWN)
         return false;
     int mx{}, my{};
-    scale_mouse(formwright_sdl::button_x(event), formwright_sdl::button_y(event),
-                mx, my);
+    scale_mouse(formwright_sdl::button_x(event),
+                formwright_sdl::button_y(event), mx, my);
     const float px = static_cast<float>(mx), py = static_cast<float>(my);
     const auto box = stamp_browser_layout();
     if (px < box.x || px > box.x + box.w || py < box.y || py > box.y + box.h) {

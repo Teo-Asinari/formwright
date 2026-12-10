@@ -2583,14 +2583,15 @@ RefineStats SurfaceMesh::refine(Vec3 center, float radius, float max_edge,
             shorter.insert(shorter.end(), p.begin(), p.end());
         // A touched triangle's edge can come from both its sides.
         std::sort(longer.begin(), longer.end(),
-                  [](const Candidate &l, const Candidate &r) {
-                      return std::tie(l.a, l.b) < std::tie(r.a, r.b);
+                  [](const Candidate &lhs, const Candidate &rhs) {
+                      return std::tie(lhs.a, lhs.b) < std::tie(rhs.a, rhs.b);
                   });
-        longer.erase(std::unique(longer.begin(), longer.end(),
-                                 [](const Candidate &l, const Candidate &r) {
-                                     return l.a == r.a && l.b == r.b;
-                                 }),
-                     longer.end());
+        longer.erase(
+            std::unique(longer.begin(), longer.end(),
+                        [](const Candidate &lhs, const Candidate &rhs) {
+                            return lhs.a == rhs.a && lhs.b == rhs.b;
+                        }),
+            longer.end());
     };
     // Longest (or shortest) first, then vertex ids: a total order, so the same
     // edges win at any thread count.

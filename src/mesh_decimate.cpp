@@ -178,7 +178,7 @@ class Decimator {
         std::vector<std::pair<std::uint64_t, std::uint32_t>> along;
         along.reserve(tri_.size() * 3);
         for (std::uint32_t f = 0; f < tri_.size(); ++f)
-            for (int e = 0; e < 3; ++e)
+            for (std::size_t e = 0; e < 3; ++e)
                 along.emplace_back(key(tri_[f][e], tri_[f][(e + 1) % 3]), f);
         std::sort(along.begin(), along.end());
         edges_.reserve(along.size() / 2 + 1);
@@ -442,7 +442,7 @@ class Decimator {
                 const auto &t = tri_[f];
                 std::array<D3, 3> old{}, now{};
                 std::array<std::uint32_t, 3> ids{};
-                for (int k = 0; k < 3; ++k) {
+                for (std::size_t k = 0; k < 3; ++k) {
                     old[k] = pos_[t[k]];
                     const bool moves = t[k] == u || t[k] == v;
                     now[k] = moves ? at : old[k];

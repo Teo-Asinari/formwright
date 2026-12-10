@@ -47,10 +47,6 @@ Vec3 sub(Vec3 a, Vec3 b) { return {a.x - b.x, a.y - b.y, a.z - b.z}; }
 Vec3 add(Vec3 a, Vec3 b) { return {a.x + b.x, a.y + b.y, a.z + b.z}; }
 Vec3 scale(Vec3 a, float s) { return {a.x * s, a.y * s, a.z * s}; }
 float dot(Vec3 a, Vec3 b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
-Vec3 cross(Vec3 a, Vec3 b) {
-    return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z,
-            a.x * b.y - a.y * b.x};
-}
 float length(Vec3 a) { return std::sqrt(dot(a, a)); }
 Vec3 normalize(Vec3 a) {
     const float l = length(a);
@@ -111,12 +107,13 @@ class TriangleGrid {
         for (std::size_t t = 0; t < tris; ++t)
             edge += length(
                 sub(positions[indices[t * 3 + 1]], positions[indices[t * 3]]));
-        cell_ = std::max(
-            2.F * static_cast<float>(edge / std::max<std::size_t>(tris, 1)),
-            1e-6F);
+        cell_ = std::max(2.F * static_cast<float>(
+                                   edge / static_cast<double>(
+                                              std::max<std::size_t>(tris, 1))),
+                         1e-6F);
         for (std::size_t t = 0; t < tris; ++t) {
             Vec3 a = positions[indices[t * 3]], b = a;
-            for (int k = 1; k < 3; ++k) {
+            for (std::size_t k = 1; k < 3; ++k) {
                 const auto &p = positions[indices[t * 3 + k]];
                 a = {std::min(a.x, p.x), std::min(a.y, p.y),
                      std::min(a.z, p.z)};
@@ -275,7 +272,7 @@ void measure(const dcc::Mesh &high, const dcc::Mesh &low, float diagonal,
         dist.push_back(hit.distance / diagonal);
         Vec3 n{}, at{};
         float u = 0, v = 0;
-        for (int k = 0; k < 3; ++k) {
+        for (std::size_t k = 0; k < 3; ++k) {
             const auto corner = hit.triangle * 3 + static_cast<unsigned>(k);
             n = add(n, scale(low_nrm[low.indices[corner]], hit.weights[k]));
             const auto &sv = unwrap.vertices[unwrap.indices[corner]];

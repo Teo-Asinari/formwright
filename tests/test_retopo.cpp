@@ -98,7 +98,7 @@ void faces_and_edges() {
     for (const auto &face : m.faces)
         for (std::uint8_t k = 0; k < face.n; ++k)
             require(
-                directed.emplace(face.v[k], face.v[(k + 1) % face.n]).second,
+                directed.emplace(face.v[k], face.v[(k + 1U) % face.n]).second,
                 "two faces run an edge the same way");
     // The shared edge (b, c) now has two faces: a third is refused.
     const auto e = m.add_vertex(s.ref, {0.4F, 0.F, 2.F});
@@ -332,7 +332,7 @@ void follow_forms() {
         for (const auto &f : r.faces)
             for (std::uint8_t k = 0; k < f.n; ++k) {
                 const Vec3 a = r.positions[f.v[k]];
-                const Vec3 b = r.positions[f.v[(k + 1) % f.n]];
+                const Vec3 b = r.positions[f.v[(k + 1U) % f.n]];
                 if (std::abs(a.y) > 1.5F || std::abs(b.y) > 1.5F)
                     continue; // the waist, away from the poles
                 const Vec3 d{b.x - a.x, b.y - a.y, b.z - a.z};
@@ -343,13 +343,16 @@ void follow_forms() {
                 good += c > 0.94F || c < 0.17F ? 1 : 0;
                 ++all;
             }
+        const auto ratio = [&] {
+            return static_cast<double>(good) / static_cast<double>(all);
+        };
         const auto st2 = r.stats();
         std::cout << (follow ? "follow" : "even")
                   << " on an ellipsoid: " << st2.quads << " quads, "
                   << st2.poles << " poles, " << st2.boundary_edges
-                  << " open; aligned " << (all ? 100.0 * good / all : 0.0)
+                  << " open; aligned " << (all ? 100.0 * ratio() : 0.0)
                   << "%\n";
-        return all ? static_cast<double>(good) / all : 0.0;
+        return all ? ratio() : 0.0;
     };
     const double even = aligned(false), follow = aligned(true);
     require(follow > even + 0.15,

@@ -754,12 +754,6 @@ void Viewport::render_ui(FrameLocals &locals) {
                 "mode", std::string("surface  ") +
                             dcc::kSurfaceBrushNames[static_cast<std::size_t>(
                                 surface_brush.mode)]);
-            const auto span = [](float value, float low, float high) {
-                return high > low
-                           ? std::clamp((value - low) / (high - low), 0.F, 1.F)
-                           : 0.F;
-            };
-            const auto [radius_low, radius_high] = surface_radius_limits();
             std::snprintf(buffer, sizeof buffer, "%.3g",
                           static_cast<double>(surface_brush.radius));
             std::snprintf(buffer, sizeof buffer, "%.2f",
@@ -996,7 +990,8 @@ void Viewport::render_ui(FrameLocals &locals) {
             rows.emplace_back("undo", "Backspace");
             rows.emplace_back("finish", "RMB / Enter / Esc");
         }
-        if (formwright_sdl::ticks() < paint_note_until && !paint_note.empty()) {
+        if (formwright_sdl::ticks() < paint_note_until &&
+            !paint_note.empty()) {
             // Wrapped, not clipped: the end of a message is often the part
             // that says what went wrong.
             const float note_w = hud_w - hud_value_x - hud_pad_right;
@@ -1724,10 +1719,6 @@ void Viewport::render_ui(FrameLocals &locals) {
                               static_cast<double>(value));
                 return std::string(buffer);
             };
-            auto triple = [&](dcc::Vec3 v, int decimals = 3) {
-                return num(v.x, decimals) + "  " + num(v.y, decimals) + "  " +
-                       num(v.z, decimals);
-            };
             const auto &frame = object_frames[cursor_index];
             const auto &transform = object_xform[cursor_index];
             // A row is a label and either three values in X/Y/Z columns or
@@ -1735,9 +1726,9 @@ void Viewport::render_ui(FrameLocals &locals) {
             // shown; the full table and the remesh figures are for when
             // their toggles are on and nothing is moving.
             struct Row {
-                std::string label;
+                std::string label{};
                 std::array<std::string, 3> xyz{};
-                std::string text;
+                std::string text{};
                 Rgb ink = kFgSecondary;
             };
             struct Section {
@@ -2472,7 +2463,8 @@ void Viewport::render_ui(FrameLocals &locals) {
     }
     // Journal activity toast. An external transaction has to be visible or the
     // agent loop is unverifiable from the window.
-    if (formwright_sdl::ticks() < journal_note_until && !journal_note.empty()) {
+    if (formwright_sdl::ticks() < journal_note_until &&
+        !journal_note.empty()) {
         constexpr float note_w = 340.F;
         constexpr float note_h = 48.F;
         const float note_x = far_x(note_w, 16.F, static_cast<float>(width));

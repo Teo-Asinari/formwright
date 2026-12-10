@@ -91,19 +91,19 @@ struct PaintedLayer {
 // the same stack, as objects sharing a material do (project format 13). A
 // 1x1 channel is a constant: every texel of the stack's size has that value.
 struct PaintedTextureSet {
-    std::string object;
+    std::string object{};
     std::uint32_t resolution{};
-    std::vector<PaintedLayer> layers;
-    std::vector<std::string> shared;
+    std::vector<PaintedLayer> layers{};
+    std::vector<std::string> shared{};
     // The high-poly object the stack's "Baked details" layer was baked from,
     // by name; empty for none (the object baked from itself). Format 39.
-    std::string bake_source;
+    std::string bake_source{};
     // What Paint seeded the Base layer from -- the object's own maps before
     // any paint was published onto them -- one per core channel (a 1x1 for
     // a constant), or empty. Kept for Game-Ready Copies, whose refresh
     // tells strokes on Base from the bake by it (paint_reproject.hpp). The
     // "paint.seed" extension block.
-    std::vector<PaintedChannel> seed;
+    std::vector<PaintedChannel> seed{};
 };
 // What lights the scene besides its own lights (the viewport's World
 // settings). `source`: 0 auto, 1 procedural sky, 2 HDRI, 3 the scene's

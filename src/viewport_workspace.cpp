@@ -492,25 +492,28 @@ void Viewport::workspace_header(std::vector<UiVertex> &ui, float width) {
     const char *modes[]{"Object", "UV Edit", "Sculpt: Voxel",
                         "Sculpt: Surface", "Paint"};
     const auto mode = command_palette_mode();
-    auto selector = button({x, 48.F, 188.F, 32.F},
-                           shading_workspace ? "Shading"
-                           : retopo.on       ? "Retopo"
-                                             : modes[static_cast<int>(mode)],
-                           [this, x] {
-                               workspace_menu = workspace_menu == 7 ? -1 : 7;
-                               // The keyboard starts on the mode in force.
-                               // Simple lists Object, Sculpt and Paint.
-                               workspace_menu_row =
-                                   simple_ui ? (sculpt_on          ? 1
-                                                : paint.painting() ? 2
-                                                                   : 0)
-                                   : shading_workspace ? 4
-                                   : sculpt_on         ? 2
-                                   : paint.painting()  ? 3
-                                   : edit_mode         ? 1
-                                                       : 0;
-                               workspace_popup = {x, kWorkspaceHeaderH};
-                           });
+    auto selector =
+        button({x, 48.F, 188.F, 32.F},
+               shading_workspace ? "Shading"
+               : retopo.on       ? "Retopo"
+                                 : modes[static_cast<int>(mode)],
+               [this, x] {
+                   workspace_menu = workspace_menu == 7 ? -1 : 7;
+                   // The keyboard starts on the mode in force.
+                   // Simple lists Object, Sculpt and Paint.
+                   const bool painting = paint.painting();
+                   if (simple_ui)
+                       workspace_menu_row = sculpt_on ? 1 : painting ? 2 : 0;
+                   else if (shading_workspace)
+                       workspace_menu_row = 4;
+                   else if (sculpt_on)
+                       workspace_menu_row = 2;
+                   else if (painting)
+                       workspace_menu_row = 3;
+                   else
+                       workspace_menu_row = edit_mode ? 1 : 0;
+                   workspace_popup = {x, kWorkspaceHeaderH};
+               });
     selector.dropdown = true;
     selector.hint =
         "Choose a mode: Object, UV Edit, Sculpt, Paint or Shading.";
@@ -3234,7 +3237,7 @@ void Viewport::material_rows(std::vector<std::function<void(float)>> &rows,
     const auto d = static_cast<std::size_t>(draw);
     const auto number =
         [this, &ui,
-         d](std::string label, float value, float lo, float hi,
+         d](std::string label, float value, float low, float high,
             std::function<void(dcc::PreviewMaterial &, float)> apply,
             std::string hint, Box box, bool driven = false) {
             Control c;
@@ -3247,9 +3250,9 @@ void Viewport::material_rows(std::vector<std::function<void(float)>> &rows,
                              : ". Drag to adjust; click to type.");
             c.enabled = !driven;
             c.value = value;
-            c.minimum = lo;
-            c.maximum = hi;
-            c.step = std::max((hi - lo) / 400.F, 0.001F);
+            c.minimum = low;
+            c.maximum = high;
+            c.step = std::max((high - low) / 400.F, 0.001F);
             c.set = [this, d, apply = std::move(apply)](float v) {
                 edit_material(d,
                               [&](dcc::PreviewMaterial &m) { apply(m, v); });
@@ -3257,11 +3260,11 @@ void Viewport::material_rows(std::vector<std::function<void(float)>> &rows,
             workspace_number(ui, std::move(c));
         };
     const auto scalar =
-        [&, x](std::string label, float value, float lo, float hi,
+        [&, x](std::string label, float value, float low, float high,
                std::function<void(dcc::PreviewMaterial &, float)> apply,
                std::string hint) {
-            rows.push_back([=](float y) {
-                number(label, value, lo, hi, apply, hint,
+            rows.push_back([=, this](float y) {
+                number(label, value, low, high, apply, hint,
                        {x + 8.F, y, 294.F, 30.F}, surface_driven(label));
             });
         };
@@ -3439,13 +3442,13 @@ void Viewport::material_rows(std::vector<std::function<void(float)>> &rows,
     heading("Volume");
     const auto &vol = v.volume;
     rows.push_back([this, x, &ui, d](float y) {
-        const bool surface = scene.draws[d].volume.surface;
+        const bool surface_on = scene.draws[d].volume.surface;
         auto c =
             button({x + 8.F, y, 294.F, 30.F},
-                   std::string("Surface: ") + (surface ? "On" : "Off"),
-                   [this, d, surface] {
-                       edit_material(d, [surface](dcc::PreviewMaterial &m) {
-                           m.volume.surface = !surface;
+                   std::string("Surface: ") + (surface_on ? "On" : "Off"),
+                   [this, d, surface_on] {
+                       edit_material(d, [surface_on](dcc::PreviewMaterial &m) {
+                           m.volume.surface = !surface_on;
                        });
                    });
         c.hint = "Off leaves only the volume: rays pass through the boundary, "

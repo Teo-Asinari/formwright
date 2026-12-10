@@ -990,7 +990,6 @@ class Importer {
     // A stack's subsurface radius, when its layers paint one.
     std::unordered_map<std::uint64_t, std::array<float, 3>> impasto_sss_;
     void apply_impasto_sss(std::uint64_t address);
-    std::int32_t solid_texture(Vec3 coded_rgb);
 
     const BlendFile &file_;
     std::filesystem::path dir_;
@@ -1517,16 +1516,16 @@ PreviewDraw Importer::read_material(const View &mat) {
     if (volume.node &&
         volume.node.str("idname") == "ShaderNodeVolumePrincipled") {
         // One Principled Volume: its own values.
-        const auto colour = [&](std::string_view name, double fallback) {
-            const auto port = input(volume, {name});
+        const auto colour = [&](std::string_view socket, double fallback) {
+            const auto port = input(volume, {socket});
             return Vec3{
                 static_cast<float>(std::max(value(port, 0, fallback), 0.0)),
                 static_cast<float>(std::max(value(port, 1, fallback), 0.0)),
                 static_cast<float>(std::max(value(port, 2, fallback), 0.0))};
         };
-        const auto number = [&](std::string_view name, double fallback) {
+        const auto number = [&](std::string_view socket, double fallback) {
             return static_cast<float>(
-                value(input(volume, {name}), 0, fallback));
+                value(input(volume, {socket}), 0, fallback));
         };
         (void)volume_terms(volume, owner, 0); // its notes
         auto &v = draw.volume;
@@ -2174,20 +2173,6 @@ std::vector<std::uint8_t> Importer::image_bytes(const View &image) {
             return read_file(candidate);
     }
     return {};
-}
-
-std::int32_t Importer::solid_texture(Vec3 coded_rgb) {
-    const auto byte = [](float c) {
-        return static_cast<std::uint8_t>(
-            std::lround(std::clamp(c, 0.F, 1.F) * 255.F));
-    };
-    const auto index = static_cast<std::int32_t>(out_.textures.size());
-    out_.textures.push_back(
-        {1,
-         1,
-         {byte(coded_rgb.x), byte(coded_rgb.y), byte(coded_rgb.z), 255}});
-    ++report_.textures;
-    return index;
 }
 
 void Importer::add_light(const View &ob, const View &light,

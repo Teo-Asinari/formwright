@@ -831,7 +831,8 @@ bool Viewport::console_choice_event(const SDL_Event &event) {
             console_sel = (console_sel + 1) % count;
         else if (key == SDLK_UP || key == SDLK_k)
             console_sel = (console_sel + count - 1) % count;
-        else if (key >= SDLK_1 && key < SDLK_1 + count) {
+        else if (key >= SDLK_1 &&
+                 key < SDLK_1 + static_cast<SDL_Keycode>(count)) {
             console_sel = static_cast<int>(key - SDLK_1);
             choose();
         }
@@ -3397,8 +3398,8 @@ void Viewport::handle_events() {
             } else if (camera_view_object >= 0) {
                 zoom_view(std::exp(-formwright_sdl::wheel_y(event) * 0.12F));
             } else {
-                zoom_toward(std::exp(-formwright_sdl::wheel_y(event) * .12F), mx,
-                            my);
+                zoom_toward(std::exp(-formwright_sdl::wheel_y(event) * .12F),
+                            mx, my);
             }
         }
     }

@@ -89,8 +89,6 @@ std::vector<std::filesystem::path> default_alpha_roots() {
         candidates.push_back(own);
 #if defined(_WIN32)
     const char *home = SDL_getenv("USERPROFILE");
-#else
-    const char *home = SDL_getenv("HOME");
 #endif
     std::error_code ec;
 #if defined(_WIN32)
@@ -169,9 +167,13 @@ std::vector<std::uint8_t> draw_alpha_thumbnail(const std::filesystem::path &p,
     const float aspect =
         float(image.width) / float(std::max<std::uint32_t>(image.height, 1));
     const int w =
-        aspect >= 1.F ? size : std::max(1, int(std::lround(size * aspect)));
+        aspect >= 1.F
+            ? size
+            : std::max(1, int(std::lround(static_cast<float>(size) * aspect)));
     const int h =
-        aspect >= 1.F ? std::max(1, int(std::lround(size / aspect))) : size;
+        aspect >= 1.F
+            ? std::max(1, int(std::lround(static_cast<float>(size) / aspect)))
+            : size;
     const int ox = (size - w) / 2, oy = (size - h) / 2;
     for (int y = 0; y < h; ++y) {
         // Image rows run bottom up; the thumbnail's top down.
@@ -780,8 +782,8 @@ bool Viewport::alpha_browser_event(const SDL_Event &event) {
     if (event.type != SDL_MOUSEBUTTONDOWN)
         return false;
     int mx{}, my{};
-    scale_mouse(formwright_sdl::button_x(event), formwright_sdl::button_y(event),
-                mx, my);
+    scale_mouse(formwright_sdl::button_x(event),
+                formwright_sdl::button_y(event), mx, my);
     const float px = static_cast<float>(mx), py = static_cast<float>(my);
     const auto box = alpha_browser_layout();
     if (px < box.x || px > box.x + box.w || py < box.y || py > box.y + box.h) {

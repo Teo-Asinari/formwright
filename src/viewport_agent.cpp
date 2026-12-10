@@ -728,16 +728,18 @@ void op_state(Viewport &v, Request &r) {
     if (v.sculpt)
         v.sculpt->relief().each([&](dcc::VoxelCoord cell,
                                     const dcc::ReliefPatch &patch) {
-            std::uint64_t h = 1469598103934665603ULL;
+            std::uint64_t digest = 1469598103934665603ULL;
             for (const auto axis : {cell.x, cell.y, cell.z})
-                h = (h ^ static_cast<std::uint32_t>(axis)) * 1099511628211ULL;
+                digest = (digest ^ static_cast<std::uint32_t>(axis)) *
+                         1099511628211ULL;
             for (const auto value : patch.height)
-                h = (h ^ static_cast<std::uint16_t>(value)) * 1099511628211ULL;
+                digest = (digest ^ static_cast<std::uint16_t>(value)) *
+                         1099511628211ULL;
             for (const auto &t : patch.paint)
                 for (const auto byte : {t.color[0], t.color[1], t.color[2],
                                         t.coverage, t.roughness, t.metallic})
-                    h = (h ^ byte) * 1099511628211ULL;
-            relief_hash += h;
+                    digest = (digest ^ byte) * 1099511628211ULL;
+            relief_hash += digest;
         });
     const Json panels = Json()
                             .boolean("outliner", v.outliner_open)
@@ -1237,8 +1239,8 @@ void push_mouse(Viewport &v, const MouseEvent &e) {
     if (e.type == SDL_MOUSEWHEEL)
         formwright_sdl::push_agent_wheel(v.window, e.wheel, e.x, e.y);
     else
-        formwright_sdl::push_agent_mouse(v.window, e.type, e.button, e.held, e.x,
-                                       e.y);
+        formwright_sdl::push_agent_mouse(v.window, e.type, e.button, e.held,
+                                         e.x, e.y);
 }
 
 void drag_events(Viewport &v, const Value &a, MouseEvent e,

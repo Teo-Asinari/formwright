@@ -1566,7 +1566,7 @@ Surface rasterize(const PreviewScene &scene, const PreviewDraw *draw,
                 const auto at = std::size_t{y} * size + x;
                 if (filled[at] != 0)
                     continue;
-                for (const auto [dx, dy] :
+                for (const auto &[dx, dy] :
                      {std::pair{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
                     const auto nx =
                         (x + size + static_cast<std::uint32_t>(dx)) % size;

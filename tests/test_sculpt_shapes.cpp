@@ -241,7 +241,7 @@ int main() {
         const auto thumb = render_stamp_thumbnail(*imported, 32);
         require(thumb.size() == 32U * 32U * 4U);
         const auto pixel = [&](int x, int y) {
-            return &thumb[(y * 32 + x) * 4];
+            return &thumb[static_cast<std::size_t>((y * 32 + x) * 4)];
         };
         require(pixel(16, 16)[3] == 255 && pixel(16, 16)[0] > 40);
         require(pixel(0, 0)[3] == 0 && pixel(31, 31)[3] == 0);

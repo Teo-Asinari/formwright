@@ -477,14 +477,14 @@ void sliver_chart_survives_packing() {
     }
     // Both slivers are a point where the quad holds input vertex 1.
     const auto &at = out.vertices[out.indices[1]];
-    for (int k = 6; k < 12; ++k) {
+    for (std::size_t k = 6; k < 12; ++k) {
         const auto &v = out.vertices[out.indices[k]];
         check(v.u == at.u && v.v == at.v,
               "a dropped sliver must shrink onto its neighbour");
     }
     // The speck is a point somewhere on the placed chart.
     const auto &speck = out.vertices[out.indices[12]];
-    for (int k = 13; k < 15; ++k)
+    for (std::size_t k = 13; k < 15; ++k)
         check(out.vertices[out.indices[k]].u == speck.u &&
                   out.vertices[out.indices[k]].v == speck.v,
               "a dropped speck must shrink to a point");

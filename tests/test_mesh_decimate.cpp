@@ -73,7 +73,7 @@ std::map<std::pair<std::uint32_t, std::uint32_t>, int>
 directed_edges(const dcc::Mesh &m) {
     std::map<std::pair<std::uint32_t, std::uint32_t>, int> uses;
     for (std::size_t t = 0; t + 2 < m.indices.size(); t += 3)
-        for (int e = 0; e < 3; ++e)
+        for (std::size_t e = 0; e < 3; ++e)
             ++uses[{m.indices[t + e], m.indices[t + (e + 1) % 3]}];
     return uses;
 }
@@ -212,8 +212,9 @@ dcc::Mesh grid(int n) {
     for (int y = 0; y <= n; ++y)
         for (int x = 0; x <= n; ++x)
             m.vertices.push_back(
-                {{-1.F + 2.F * static_cast<float>(x) / n,
-                  -1.F + 2.F * static_cast<float>(y) / n, 0.F},
+                {{-1.F + 2.F * static_cast<float>(x) / static_cast<float>(n),
+                  -1.F + 2.F * static_cast<float>(y) / static_cast<float>(n),
+                  0.F},
                  {0, 0, 1}});
     const auto at = [n](int x, int y) {
         return static_cast<std::uint32_t>(y * (n + 1) + x);

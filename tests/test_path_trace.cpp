@@ -1451,7 +1451,7 @@ void emission_sampling_choices() {
         const auto scene = make(mode, 2.F);
         return render(input_for(scene), camera, settings, samples);
     };
-    for (const auto [mode, samples, name] :
+    for (const auto &[mode, samples, name] :
          {std::tuple{Mode::both, 512U, "Both"},
           std::tuple{Mode::front, 4096U, "Front"},
           std::tuple{Mode::back, 4096U, "Back"},

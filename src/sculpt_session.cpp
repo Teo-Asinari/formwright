@@ -723,16 +723,16 @@ bool SculptSession::grab_to(Vec3 at) {
         // directly skips the bounds test per corner.
         if (ix >= lo.x && iy >= lo.y && iz >= lo.z && ix < hi.x && iy < hi.y &&
             iz < hi.z) {
-            const std::size_t at = index(ix, iy, iz);
+            const std::size_t cell = index(ix, iy, iz);
             const std::size_t sy = static_cast<std::size_t>(nx),
                               sz = sy * static_cast<std::size_t>(ny);
-            const float c00 = std::lerp(before[at], before[at + 1], tx);
+            const float c00 = std::lerp(before[cell], before[cell + 1], tx);
             const float c10 =
-                std::lerp(before[at + sy], before[at + sy + 1], tx);
+                std::lerp(before[cell + sy], before[cell + sy + 1], tx);
             const float c01 =
-                std::lerp(before[at + sz], before[at + sz + 1], tx);
-            const float c11 =
-                std::lerp(before[at + sy + sz], before[at + sy + sz + 1], tx);
+                std::lerp(before[cell + sz], before[cell + sz + 1], tx);
+            const float c11 = std::lerp(before[cell + sy + sz],
+                                        before[cell + sy + sz + 1], tx);
             return std::lerp(std::lerp(c00, c10, ty), std::lerp(c01, c11, ty),
                              tz);
         }
@@ -882,6 +882,7 @@ bool SculptSession::grab_to(Vec3 at) {
     // at every cell.
     const int kStride =
         std::clamp(static_cast<int>(radius / voxel / 6.F), 1, 4);
+    const auto stride = static_cast<float>(kStride);
     const auto snap = [kStride](std::int32_t v) {
         return (v >= 0 ? v / kStride : -((-v + kStride - 1) / kStride)) *
                kStride;
@@ -900,7 +901,7 @@ bool SculptSession::grab_to(Vec3 at) {
                             static_cast<std::size_t>(ly) *
                                 static_cast<std::size_t>(k))];
     };
-    const float lattice_margin = 2.F * kStride * voxel;
+    const float lattice_margin = 2.F * stride * voxel;
     detail::parallel_for(
         static_cast<std::size_t>(lz), 1,
         [&](std::size_t k_begin, std::size_t k_end) {
@@ -988,7 +989,7 @@ bool SculptSession::grab_to(Vec3 at) {
                      k < static_cast<int>(k_end); ++k)
                     for (int j = 0; j + 1 < ly; ++j)
                         for (int i = 0; i + 1 < lx; ++i) {
-                            const float half = 0.5F * kStride;
+                            const float half = 0.5F * stride;
                             const Vec3 p{
                                 (static_cast<float>(base.x + i * kStride) +
                                  0.5F + half) *
@@ -1011,7 +1012,7 @@ bool SculptSession::grab_to(Vec3 at) {
                                         mean.z + b.z * 0.125F};
                             }
                             const Vec3 exact = source(p);
-                            const std::size_t at =
+                            const std::size_t cell =
                                 static_cast<std::size_t>(i) +
                                 static_cast<std::size_t>(lx) *
                                     (static_cast<std::size_t>(j) +
@@ -1021,7 +1022,7 @@ bool SculptSession::grab_to(Vec3 at) {
                                 std::max({std::abs(exact.x - p.x - mean.x),
                                           std::abs(exact.y - p.y - mean.y),
                                           std::abs(exact.z - p.z - mean.z)});
-                            bend[at] = err;
+                            bend[cell] = err;
                             // Where this lattice cell's clay comes from:
                             // its corners' sources, padded by the lattice's
                             // error and the trilinear reach of a cell.
@@ -1088,7 +1089,7 @@ bool SculptSession::grab_to(Vec3 at) {
                                                    : 2;
                                     }
                             if (kind == 0 || kind == 1)
-                                uniform[at] = static_cast<std::int8_t>(kind);
+                                uniform[cell] = static_cast<std::int8_t>(kind);
                         }
             });
     std::vector<std::vector<VoxelChange>> slab_changes(
@@ -1102,11 +1103,11 @@ bool SculptSession::grab_to(Vec3 at) {
                 const auto z = lo.z + static_cast<std::int32_t>(zi);
                 const int k = (z - base.z) / kStride;
                 const float tz =
-                    static_cast<float>((z - base.z) % kStride) / kStride;
+                    static_cast<float>((z - base.z) % kStride) / stride;
                 for (auto y = lo.y; y <= hi.y; ++y) {
                     const int j = (y - base.y) / kStride;
                     const float ty =
-                        static_cast<float>((y - base.y) % kStride) / kStride;
+                        static_cast<float>((y - base.y) % kStride) / stride;
                     for (auto x = lo.x; x <= hi.x; ++x) {
                         const Vec3 p{(static_cast<float>(x) + 0.5F) * voxel,
                                      (static_cast<float>(y) + 0.5F) * voxel,
@@ -1129,7 +1130,7 @@ bool SculptSession::grab_to(Vec3 at) {
                             } else {
                                 const float tx = static_cast<float>(
                                                      (x - base.x) % kStride) /
-                                                 kStride;
+                                                 stride;
                                 Vec3 back{};
                                 for (int c = 0; c < 8; ++c) {
                                     const int di = c & 1, dj = (c >> 1) & 1,
@@ -2058,15 +2059,14 @@ void SculptSession::stamp_relief(Vec3 at, Vec3 axis, float radius,
                               ? alpha->scale
                               : 1.F);
             const auto &m = unframe.m;
-            const auto row = [&](Vec3 axis) {
+            const auto row = [&](Vec3 dir) {
                 const float k = 0.5F / span;
                 return std::array<float, 4>{
-                    k * (axis.x * m[0] + axis.y * m[4] + axis.z * m[8]),
-                    k * (axis.x * m[1] + axis.y * m[5] + axis.z * m[9]),
-                    k * (axis.x * m[2] + axis.y * m[6] + axis.z * m[10]),
-                    0.5F +
-                        k * (axis.x * (m[3] - at.x) + axis.y * (m[7] - at.y) +
-                             axis.z * (m[11] - at.z))};
+                    k * (dir.x * m[0] + dir.y * m[4] + dir.z * m[8]),
+                    k * (dir.x * m[1] + dir.y * m[5] + dir.z * m[9]),
+                    k * (dir.x * m[2] + dir.y * m[6] + dir.z * m[10]),
+                    0.5F + k * (dir.x * (m[3] - at.x) + dir.y * (m[7] - at.y) +
+                                dir.z * (m[11] - at.z))};
             };
             const auto ru = row(along), rv = row(across);
             stamp.profile = [ru, rv, alpha](Vec3 q) -> std::optional<float> {

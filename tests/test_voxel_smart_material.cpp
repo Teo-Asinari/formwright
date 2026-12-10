@@ -113,11 +113,11 @@ int main(int argc, char **argv) {
     wear.fill = flat({0.9F, 0.1F, 0.1F});
     dcc::MaterialGraph mask;
     mask.name = "edges";
-    const auto in = mask.add(
+    const auto mask_in = mask.add(
         "input", {{"name", std::string("curvature")}, {"default", 0.5F}});
     const auto scan =
         mask.add("histogram_scan", {{"position", 0.4F}, {"contrast", 0.9F}},
-                 {{"input", in}});
+                 {{"input", mask_in}});
     mask.output("mask", scan);
     dcc::MaskEffect effect;
     effect.kind = dcc::MaskEffectKind::generator;
@@ -143,13 +143,15 @@ int main(int argc, char **argv) {
     dcc::SmartMaterial noisy;
     dcc::SmartLayer speckle;
     speckle.fill = flat({0.5F, 0.5F, 0.5F});
-    auto &g = *speckle.fill;
-    const auto noise = g.add("perlin_noise", {{"scale", 4.F}, {"seed", 3.F}});
-    const auto curv_in = g.add(
+    auto &sg = *speckle.fill;
+    const auto speckle_noise =
+        sg.add("perlin_noise", {{"scale", 4.F}, {"seed", 3.F}});
+    const auto curv_in = sg.add(
         "input", {{"name", std::string("curvature")}, {"default", 0.5F}});
-    const auto mix = g.add("blend", {{"mode", std::string("multiply")}},
-                           {{"background", noise}, {"foreground", curv_in}});
-    g.outputs["base_color"] = mix;
+    const auto mix =
+        sg.add("blend", {{"mode", std::string("multiply")}},
+               {{"background", speckle_noise}, {"foreground", curv_in}});
+    sg.outputs["base_color"] = mix;
     noisy.layers.push_back(speckle);
     const auto first =
         dcc::apply_smart_material_to_voxels(noisy, s, none, plain);

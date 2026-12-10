@@ -456,11 +456,11 @@ struct SurfacePoint {
 // coat (GGX, IOR 1.5) over everything, which takes its Fresnel off what is
 // below; and sheen (Charlie distribution, Neubelt visibility).
 struct BsdfEval {
-    Vec3 value; // f * cos(theta_i)
+    Vec3 value{}; // f * cos(theta_i)
     float pdf{};
     // The part of `value` from the diffuse, sheen and subsurface lobes;
     // the rest is glossy (specular, coat, transmission). For the passes.
-    Vec3 diffuse;
+    Vec3 diffuse{};
     // The part of `pdf` from the lobes sample_bsdf sends as diffuse rays
     // (diffuse and sheen); the rest goes as glossy rays above the surface
     // and transmission rays below it. Per-type bounce budgets need it.

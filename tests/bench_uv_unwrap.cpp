@@ -78,13 +78,14 @@ coverage_of(std::span<const dcc::SeamVertex> vertices,
             std::span<const std::uint32_t> indices,
             std::span<const std::uint32_t> charts, int side = 1024) {
     constexpr std::int32_t kNone = -1, kMany = -2;
-    std::vector<std::int32_t> covered(static_cast<std::size_t>(side) * side,
-                                      kNone);
+    const auto cells = static_cast<std::size_t>(side);
+    const auto texels = static_cast<float>(side);
+    std::vector<std::int32_t> covered(cells * cells, kNone);
     for (std::size_t t = 0; t + 2 < indices.size(); t += 3) {
         const auto &a = vertices[indices[t]], &b = vertices[indices[t + 1]],
                    &c = vertices[indices[t + 2]];
-        const float ax = a.u * side, ay = a.v * side, bx = b.u * side,
-                    by = b.v * side, cx = c.u * side, cy = c.v * side;
+        const float ax = a.u * texels, ay = a.v * texels, bx = b.u * texels,
+                    by = b.v * texels, cx = c.u * texels, cy = c.v * texels;
         const float area = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
         if (!(std::abs(area) > 0.F) || !std::isfinite(area))
             continue;
@@ -108,8 +109,8 @@ coverage_of(std::span<const dcc::SeamVertex> vertices,
                             w2 = ((ax - px) * (by - py) -
                                   (ay - py) * (bx - px));
                 if (w0 * sign > 0.F && w1 * sign > 0.F && w2 * sign > 0.F) {
-                    auto &cell =
-                        covered[static_cast<std::size_t>(y) * side + x];
+                    auto &cell = covered[static_cast<std::size_t>(y) * cells +
+                                         static_cast<std::size_t>(x)];
                     const auto chart =
                         charts.empty()
                             ? 0
@@ -156,7 +157,7 @@ double seam_length(std::span<const dcc::SeamVertex> vertices,
              std::vector<std::pair<std::uint32_t, std::uint32_t>>>
         uses;
     for (std::size_t t = 0; t + 2 < indices.size(); t += 3)
-        for (int e = 0; e < 3; ++e) {
+        for (std::size_t e = 0; e < 3; ++e) {
             const auto a = indices[t + e], b = indices[t + (e + 1) % 3];
             auto key = std::pair{weld[a], weld[b]};
             auto corners = std::pair{a, b};
@@ -196,13 +197,13 @@ Result measure(std::span<const dcc::SeamVertex> vertices,
     const auto tris = dcc::measure_uv_triangles(vertices, indices);
     {
         std::vector<float> edges;
-        const auto edge = [&](std::size_t t, int e) {
+        const auto edge = [&](std::size_t t, std::size_t e) {
             const auto &p = vertices[indices[t * 3 + e]].position;
             const auto &q = vertices[indices[t * 3 + (e + 1) % 3]].position;
             return std::hypot(p.x - q.x, p.y - q.y, p.z - q.z);
         };
         for (std::size_t t = 0; t < tris.size(); ++t)
-            for (int e = 0; e < 3; ++e)
+            for (std::size_t e = 0; e < 3; ++e)
                 edges.push_back(edge(t, e));
         auto mid =
             edges.begin() + static_cast<std::ptrdiff_t>(edges.size() / 2);
@@ -324,7 +325,7 @@ void unwrap_and_measure(const std::string &name, int res,
                 if (static_cast<std::int32_t>(unwrap.triangle_charts[t]) != c)
                     continue;
                 ++faces;
-                for (int k = 0; k < 3; ++k) {
+                for (std::size_t k = 0; k < 3; ++k) {
                     const auto v = unwrap.indices[t * 3 + k];
                     lo_u = std::min(lo_u, unwrap.vertices[v].u);
                     lo_v = std::min(lo_v, unwrap.vertices[v].v);
@@ -353,7 +354,9 @@ void unwrap_and_measure(const std::string &name, int res,
             const auto describe = [&](std::int32_t c) {
                 return c >= 0 && static_cast<std::size_t>(c) <
                                      stats.charts.size()
-                           ? (stats.charts[c].seed ? "seed" : "flattened")
+                           ? (stats.charts[static_cast<std::size_t>(c)].seed
+                                  ? "seed"
+                                  : "flattened")
                            : "?";
             };
             std::fprintf(stderr,

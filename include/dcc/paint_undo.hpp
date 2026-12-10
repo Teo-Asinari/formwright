@@ -272,15 +272,15 @@ class TileHistory {
 
   private:
     struct OpenStroke {
-        std::string label;
-        std::map<TileKey, TileSnapshot> before;
+        std::string label{};
+        std::map<TileKey, TileSnapshot> before{};
         // Captures begun and not yet collected, and the tiles they hold.
         struct Pending {
             std::uint64_t ticket{};
-            std::vector<TileKey> keys;
+            std::vector<TileKey> keys{};
         };
-        std::vector<Pending> pending;
-        std::set<TileKey> pending_keys;
+        std::vector<Pending> pending{};
+        std::set<TileKey> pending_keys{};
         std::size_t estimated_bytes{};
         bool abandoned{};
     };

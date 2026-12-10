@@ -97,7 +97,8 @@ std::vector<std::uint8_t> rings() {
             const float u = (static_cast<float>(x) + .5F) / 128.F - 1.F;
             const float v = (static_cast<float>(y) + .5F) / 128.F - 1.F;
             const float r = std::hypot(u, v);
-            out[static_cast<std::size_t>(y) * 256 + x] =
+            out[static_cast<std::size_t>(y) * 256 +
+                static_cast<std::size_t>(x)] =
                 static_cast<std::uint8_t>(std::lround(
                     std::clamp(1.F - r, 0.F, 1.F) *
                     (.5F + .5F * std::cos(r * 6.F * 3.14159265F)) * 255.F));

@@ -545,7 +545,7 @@ void Viewport::retopo_motion(int mx, int my, bool shift) {
                 // The new far edge is where the next quad grows from.
                 const auto &f = retopo.mesh.faces[face];
                 for (std::uint8_t k = 0; k < f.n; ++k) {
-                    const auto u = f.v[k], w = f.v[(k + 1) % f.n];
+                    const auto u = f.v[k], w = f.v[(k + 1U) % f.n];
                     if (u != a && u != b && w != a && w != b)
                         retopo.hover_edge = {u, w};
                 }
@@ -973,7 +973,7 @@ void Viewport::append_retopo_overlay(std::vector<OverlayVertex> &tris,
         for (std::uint8_t k = 0; k < face.n; ++k) {
             const auto p = mat4_point(model, mesh.positions[face.v[k]]);
             const auto q =
-                mat4_point(model, mesh.positions[face.v[(k + 1) % face.n]]);
+                mat4_point(model, mesh.positions[face.v[(k + 1U) % face.n]]);
             normal = add(normal, cross(p, q));
             centre = add(centre, scale(p, 1.F / face.n));
         }
@@ -1004,7 +1004,7 @@ void Viewport::append_retopo_overlay(std::vector<OverlayVertex> &tris,
     for (std::size_t f = 0; f < mesh.faces.size(); ++f) {
         const auto &face = mesh.faces[f];
         for (std::uint8_t k = 0; k < face.n; ++k) {
-            const auto a = face.v[k], b = face.v[(k + 1) % face.n];
+            const auto a = face.v[k], b = face.v[(k + 1U) % face.n];
             const auto key =
                 (std::uint64_t{std::min(a, b)} << 32) | std::max(a, b);
             ++uses[key];

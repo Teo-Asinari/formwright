@@ -186,7 +186,7 @@ int main(int argc, char **argv) {
             return std::fabs(std::fmod(hue - dcc::kUvSeamHue + 540.F, 360.F) -
                              180.F);
         };
-        for (const auto [start, span] :
+        for (const auto &[start, span] :
              {std::pair{252.F, 179.F}, std::pair{0.F, 360.F},
               std::pair{350.F, 40.F}})
             for (int island = 0; island < 200; ++island) {

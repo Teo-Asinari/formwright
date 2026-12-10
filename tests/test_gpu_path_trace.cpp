@@ -586,7 +586,7 @@ void shadow_catcher_converges_to_the_cpu_image() {
     const auto alpha = [](const dcc::TraceFilm &f) {
         double sum = 0.0;
         for (std::size_t i = 3; i < f.rgba.size(); i += 4)
-            sum += f.rgba[i] / f.samples;
+            sum += f.rgba[i] / static_cast<float>(f.samples);
         return sum / static_cast<double>(f.rgba.size() / 4);
     };
     std::cout << "shadow catcher: alpha cpu " << alpha(cpu) << " gpu "
@@ -624,7 +624,8 @@ void light_tree_converges_to_the_cpu_image() {
     }
     for (int i = 0; i < 20; ++i) {
         auto tile = material(0.F, 1.F, 0.F);
-        tile.bsdf.emission_color = {1.F, 0.5F + 0.02F * i, 0.3F};
+        tile.bsdf.emission_color = {1.F, 0.5F + 0.02F * static_cast<float>(i),
+                                    0.3F};
         tile.bsdf.emission_strength = 8.F + static_cast<float>(i);
         add_quad(scene, -4.F + 0.4F * static_cast<float>(i),
                  -0.6F + 0.05F * static_cast<float>(i % 5), 0.1F, tile);

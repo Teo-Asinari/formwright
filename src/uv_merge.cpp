@@ -411,9 +411,10 @@ std::optional<Flat> relax_merge(
                  std::min(x[e.first * 2 + 1], x[e.second * 2 + 1]),
                  std::max(x[e.first * 2], x[e.second * 2]),
                  std::max(x[e.first * 2 + 1], x[e.second * 2 + 1])});
-    std::sort(
-        boundary.begin(), boundary.end(),
-        [](const Segment &l, const Segment &r) { return l.lo_u < r.lo_u; });
+    std::sort(boundary.begin(), boundary.end(),
+              [](const Segment &lhs, const Segment &rhs) {
+                  return lhs.lo_u < rhs.lo_u;
+              });
     const auto orient = [&](Index a, Index b, Index c) {
         return (x[b * 2] - x[a * 2]) * (x[c * 2 + 1] - x[a * 2 + 1]) -
                (x[b * 2 + 1] - x[a * 2 + 1]) * (x[c * 2] - x[a * 2]);

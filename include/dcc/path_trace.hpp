@@ -274,7 +274,7 @@ struct TraceDisplay {
     float mist_start{5.F};
     float mist_depth{25.F};
     // Compiled OCIO display/view/look; null uses the built-in tone map.
-    std::shared_ptr<const ColorProcessor> color_processor;
+    std::shared_ptr<const ColorProcessor> color_processor{};
 };
 [[nodiscard]] const char *trace_tone_map_name(TraceToneMap tone_map);
 [[nodiscard]] const char *trace_denoiser_name(TraceDenoiser denoiser);

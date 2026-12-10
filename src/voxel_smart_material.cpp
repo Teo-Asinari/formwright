@@ -851,9 +851,10 @@ VoxelSurfaceMaps measure_voxel_surface(const VoxelDensityField &f,
                                                      : Vec3{0.F, 1.F, 0.F},
                                 n));
             const Vec3 bt = cross(n, t);
-            Random rng{static_cast<std::uint64_t>(cell.x) * 73856093ULL ^
-                       static_cast<std::uint64_t>(cell.y) * 19349663ULL ^
-                       static_cast<std::uint64_t>(cell.z) * 83492791ULL};
+            Random rng{
+                static_cast<std::uint64_t>(cell.x) * std::uint64_t{73856093} ^
+                static_cast<std::uint64_t>(cell.y) * std::uint64_t{19349663} ^
+                static_cast<std::uint64_t>(cell.z) * std::uint64_t{83492791}};
 
             // Occlusion: cosine-weighted rays from just off the surface.
             std::uint32_t blocked = 0;

@@ -3063,7 +3063,8 @@ struct CoarseBlur {
             cube.d.resize(span * span * span);
         }
         const int fs = field_span(rc);
-        field.resize(static_cast<std::size_t>(fs) * fs * fs);
+        const auto side = static_cast<std::size_t>(fs);
+        field.resize(side * side * side);
         const auto clamp_fine = [&](int v) {
             return std::clamp(v, -reach - 2, reach + 2);
         };

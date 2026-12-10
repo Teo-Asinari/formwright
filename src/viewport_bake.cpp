@@ -465,8 +465,9 @@ void Viewport::workspace_bake(std::vector<UiVertex> &ui, float x, float y,
                         [this] { bake_panel.directx = !bake_panel.directx; });
         c.menu_chevron = true;
         c.enabled = !baking;
-        c.hint = "Which way the normal map's green channel points: OpenGL "
-                 "for Blender, glTF, Unity and Formwright; DirectX for Unreal.";
+        c.hint =
+            "Which way the normal map's green channel points: OpenGL "
+            "for Blender, glTF, Unity and Formwright; DirectX for Unreal.";
         workspace_button(ui, std::move(c));
         row += kGap;
     }
@@ -673,7 +674,7 @@ void Viewport::finish_bake(std::map<std::string, dcc::GraphImage> maps) {
         for (std::size_t t = 0; t < coverage.size(); ++t)
             if (coverage[t] > 0.F) {
                 ++covered;
-                missed += miss->second.pixels[t] > 0.F ? 1 : 0;
+                missed += miss->second.pixels[t] > 0.F ? 1U : 0U;
             }
         bake_panel.miss_fraction =
             covered > 0
@@ -787,9 +788,9 @@ void Viewport::finish_bake(std::map<std::string, dcc::GraphImage> maps) {
         }
         for (std::size_t di = first; di < last && !slots.empty(); ++di) {
             bake_panel.replaced.push_back({di, scene.draws[di].textures});
-            set_draw_textures(di, [&](auto &textures) {
+            set_draw_textures(di, [&](auto &draw_maps) {
                 for (const auto &[channel, slot] : slots)
-                    textures[channel] = slot;
+                    draw_maps[channel] = slot;
             });
         }
         refresh_preview_textures();
@@ -849,8 +850,7 @@ void Viewport::revert_bake_material() {
     for (const auto &r : bake_panel.replaced) {
         if (r.draw >= scene.draws.size())
             continue;
-        set_draw_textures(r.draw,
-                          [&](auto &textures) { textures = r.textures; });
+        set_draw_textures(r.draw, [&](auto &maps) { maps = r.textures; });
     }
     bake_panel.replaced.clear();
     refresh_preview_textures();
@@ -1373,11 +1373,11 @@ void Viewport::start_engine_export(UnwrapSeeds seeds) {
                     static_cast<std::int32_t>(out.textures.size() - 1);
             }
             out.draws.push_back(draw);
-            dcc::PreviewObject object;
-            object.name = state->name;
-            object.first_draw = 0;
-            object.draw_count = 1;
-            out.objects.push_back(object);
+            dcc::PreviewObject baked_object;
+            baked_object.name = state->name;
+            baked_object.first_draw = 0;
+            baked_object.draw_count = 1;
+            out.objects.push_back(baked_object);
             std::string height_file;
             if (!state->into_scene) {
                 dcc::GltfExportOptions gltf;
@@ -1418,10 +1418,11 @@ void Viewport::start_engine_export(UnwrapSeeds seeds) {
                         uri += c;
                     }
                     char extras[512];
-                    std::snprintf(extras, sizeof extras,
-                                  "{\"formwright\":{\"height\":{\"uri\":\"%s\","
-                                  "\"midlevel\":0.5,\"range\":%.6g}}}",
-                                  uri.c_str(), static_cast<double>(reach));
+                    std::snprintf(
+                        extras, sizeof extras,
+                        "{\"formwright\":{\"height\":{\"uri\":\"%s\","
+                        "\"midlevel\":0.5,\"range\":%.6g}}}",
+                        uri.c_str(), static_cast<double>(reach));
                     gltf.extras = extras;
                 }
                 // The object's transform, kept: the baked mesh goes back to
@@ -1452,7 +1453,7 @@ void Viewport::start_engine_export(UnwrapSeeds seeds) {
                 for (std::size_t t = 0; t < coverage.size(); ++t)
                     if (coverage[t] > 0.F) {
                         ++covered;
-                        missed += miss->second.pixels[t] > 0.F ? 1 : 0;
+                        missed += miss->second.pixels[t] > 0.F ? 1U : 0U;
                     }
             }
             char line[200];

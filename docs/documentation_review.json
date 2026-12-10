@@ -1,9 +1,19 @@
 {
-  "source_sha256": "3636f2859ec47ba3befdd609a9fa50c8187311c016888b6df12417ce8f2c207a",
+  "source_sha256": "f079913a72a6ebaed199b509bc3cb319ce9a628a1f2ebdc9d72067698c10015b",
   "reviewed_documents": [
     "README.md",
-    "docs/CODE_STYLE.md",
-    "docs/DOCUMENTATION_MAINTENANCE.md"
+    "docs/AGENT_DRIVEN_WORKFLOW.md",
+    "docs/AGENT_PROTOCOL.md",
+    "docs/PBR_PAINTING.md",
+    "docs/PROJECT_FORMAT.md",
+    "docs/RAY_TRACING_PARITY.md",
+    "docs/README.md",
+    "docs/RENDER_OUTPUT.md",
+    "docs/SURFACE_SCULPTING.md",
+    "docs/UV_ATLAS_NOTES.md",
+    "docs/VIEWPORT_UX.md",
+    "docs/VOXEL_SCULPTING.md",
+    "docs/painting-sculpting.md"
   ],
-  "reason": "CI triggers, concurrency and the clang-tidy sweep's schedule change; CODE_STYLE.md updated to describe the weekly sweep. The ratchet and docs checks are unchanged."
+  "reason": "Warning fixes only (GCC -Wall -Wextra -Wconversion -Wsign-conversion -Wshadow under -Werror): default member initialisers, size_t loop counters and index helpers, renamed shadowing locals and lambda parameters, removal of unused functions and variables, and one nested ternary rewritten as ifs. No behaviour, format or interface change; README, user guide, PBR_PAINTING, VIEWPORT_UX and docs/README remain accurate."
 }

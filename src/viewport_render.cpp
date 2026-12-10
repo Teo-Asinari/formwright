@@ -1717,7 +1717,7 @@ void Viewport::render_scene(FrameLocals &locals) {
         // An object's bounds on screen, in framebuffer pixels: false when
         // it has none, or when a corner is behind the camera and the box
         // could be anything.
-        const auto screen_box = [&](int o, float (&r)[4]) {
+        const auto screen_box = [&](int o, float(&r)[4]) {
             const auto at = static_cast<std::size_t>(o);
             if (at >= object_frames.size() || !object_frames[at].has_bounds)
                 return false;
@@ -4140,13 +4140,13 @@ void Viewport::append_transform_gizmo(std::vector<OverlayVertex> &out) {
         const Rgb ink = factor > 1.0001F   ? g.grow
                         : factor < 0.9999F ? g.shrink
                                            : g.label;
-        const auto box = [&](const ObjectFrame &frame, const Mat4 &m, Rgb tint,
-                             float alpha, float width) {
+        const auto box = [&](const ObjectFrame &bounds, const Mat4 &m,
+                             Rgb tint, float alpha, float width) {
             std::array<dcc::Vec3, 8> c{};
             for (std::size_t i = 0; i < 8; ++i)
-                c[i] = mat4_point(m, {(i & 1U) ? frame.hi.x : frame.lo.x,
-                                      (i & 2U) ? frame.hi.y : frame.lo.y,
-                                      (i & 4U) ? frame.hi.z : frame.lo.z});
+                c[i] = mat4_point(m, {(i & 1U) ? bounds.hi.x : bounds.lo.x,
+                                      (i & 2U) ? bounds.hi.y : bounds.lo.y,
+                                      (i & 4U) ? bounds.hi.z : bounds.lo.z});
             for (std::size_t i = 0; i < 8; ++i)
                 for (const std::size_t bit : {1U, 2U, 4U})
                     if ((i & bit) == 0U)

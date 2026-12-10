@@ -27,11 +27,11 @@ struct Image {
 // normal is -1..1; every pass carries the coverage in alpha. The rest are
 // TracePasses' Blender passes, empty (black) when the render made none.
 struct Inputs {
-    Image combined, albedo, normal, depth;
-    Image emission, diffuse_direct, diffuse_indirect, diffuse_color,
-        glossy_direct, glossy_indirect, glossy_color, ao, mist, object_index,
-        material_index;
-    std::vector<CryptoLayer> crypto;
+    Image combined{}, albedo{}, normal{}, depth{};
+    Image emission{}, diffuse_direct{}, diffuse_indirect{}, diffuse_color{},
+        glossy_direct{}, glossy_indirect{}, glossy_color{}, ao{}, mist{},
+        object_index{}, material_index{};
+    std::vector<CryptoLayer> crypto{};
 };
 
 // A parsed graph, its nodes in an order where each comes after its inputs.

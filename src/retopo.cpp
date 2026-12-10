@@ -18,6 +18,14 @@
 namespace dcc::retopo {
 namespace {
 
+// The corner after, or before, corner k of a face with n corners.
+constexpr std::size_t after(std::size_t k, std::size_t n) {
+    return (k + 1) % n;
+}
+constexpr std::size_t before(std::size_t k, std::size_t n) {
+    return (k + n - 1) % n;
+}
+
 Vec3 operator+(Vec3 a, Vec3 b) { return {a.x + b.x, a.y + b.y, a.z + b.z}; }
 Vec3 operator-(Vec3 a, Vec3 b) { return {a.x - b.x, a.y - b.y, a.z - b.z}; }
 Vec3 operator*(Vec3 a, float s) { return {a.x * s, a.y * s, a.z * s}; }
@@ -120,7 +128,7 @@ Reference::Reference(std::span<const Vec3> positions,
             continue;
         area_ += 0.5 * twice;
         tris_.push_back(t);
-        for (int k = 0; k < 3; ++k) {
+        for (std::size_t k = 0; k < 3; ++k) {
             const auto from = canonical[indices_[t * 3 + k]];
             const auto to = canonical[indices_[t * 3 + (k + 1) % 3]];
             if (from != to)
@@ -141,7 +149,7 @@ std::uint32_t Reference::build(std::uint32_t first, std::uint32_t count,
     node.hi = {-1e30F, -1e30F, -1e30F};
     Vec3 clo = node.lo, chi = node.hi;
     for (std::uint32_t i = first; i < first + count; ++i)
-        for (int k = 0; k < 3; ++k) {
+        for (std::size_t k = 0; k < 3; ++k) {
             const auto &p = positions_[indices_[tris_[i] * 3 + k]];
             node.lo = min3(node.lo, p);
             node.hi = max3(node.hi, p);
@@ -321,7 +329,7 @@ std::uint32_t Mesh::add_face(const Reference &ref,
     std::map<std::uint64_t, int> uses;
     for (const auto &f : faces)
         for (std::uint8_t k = 0; k < f.n; ++k) {
-            const auto a = f.v[k], b = f.v[(k + 1) % f.n];
+            const auto a = f.v[k], b = f.v[after(k, f.n)];
             directed.emplace(a, b);
             ++uses[edge_key(a, b)];
         }
@@ -335,7 +343,7 @@ std::uint32_t Mesh::add_face(const Reference &ref,
     }
     bool agree = false, disagree = false;
     for (std::uint8_t k = 0; k < face.n; ++k) {
-        const auto a = face.v[k], b = face.v[(k + 1) % face.n];
+        const auto a = face.v[k], b = face.v[after(k, face.n)];
         const auto used = uses.find(edge_key(a, b));
         if (used != uses.end() && used->second >= 2)
             return npos;
@@ -352,7 +360,7 @@ std::uint32_t Mesh::add_face(const Reference &ref,
         Vec3 centre{}, normal{};
         for (std::uint8_t k = 0; k < face.n; ++k) {
             const Vec3 p = positions[face.v[k]];
-            const Vec3 q = positions[face.v[(k + 1) % face.n]];
+            const Vec3 q = positions[face.v[after(k, face.n)]];
             centre = centre + p * (1.F / face.n);
             normal = normal + cross(p, q);
         }
@@ -402,7 +410,7 @@ void Mesh::relax(const Reference &ref, Vec3 center, float radius,
     std::map<std::uint64_t, int> uses;
     for (const auto &f : faces)
         for (std::uint8_t k = 0; k < f.n; ++k)
-            ++uses[edge_key(f.v[k], f.v[(k + 1) % f.n])];
+            ++uses[edge_key(f.v[k], f.v[after(k, f.n)])];
     for (const auto &[key, count] : uses) {
         const auto a = static_cast<std::uint32_t>(key >> 32);
         const auto b = static_cast<std::uint32_t>(key & 0xFFFFFFFFU);
@@ -572,7 +580,7 @@ std::vector<char> Mesh::near_poles(int rings) const {
     std::vector<std::vector<std::uint32_t>> next(positions.size());
     for (const auto &f : faces)
         for (std::uint8_t k = 0; k < f.n; ++k) {
-            const auto a = f.v[k], b = f.v[(k + 1) % f.n];
+            const auto a = f.v[k], b = f.v[after(k, f.n)];
             ++valence[a];
             ++uses[edge_key(a, b)];
             next[a].push_back(b);
@@ -606,7 +614,7 @@ Stats Mesh::stats() const {
         for (std::uint8_t k = 0; k < f.n; ++k) {
             used[f.v[k]] = 1;
             ++valence[f.v[k]];
-            ++uses[edge_key(f.v[k], f.v[(k + 1) % f.n])];
+            ++uses[edge_key(f.v[k], f.v[after(k, f.n)])];
         }
     }
     std::vector<char> boundary(positions.size(), 0);
@@ -632,11 +640,11 @@ std::vector<std::array<std::uint32_t, 2>> Mesh::boundary_edges() const {
     std::map<std::uint64_t, int> uses;
     for (const auto &f : faces)
         for (std::uint8_t k = 0; k < f.n; ++k)
-            ++uses[edge_key(f.v[k], f.v[(k + 1) % f.n])];
+            ++uses[edge_key(f.v[k], f.v[after(k, f.n)])];
     std::vector<std::array<std::uint32_t, 2>> out;
     for (const auto &f : faces)
         for (std::uint8_t k = 0; k < f.n; ++k) {
-            const auto a = f.v[k], b = f.v[(k + 1) % f.n];
+            const auto a = f.v[k], b = f.v[after(k, f.n)];
             if (uses[edge_key(a, b)] == 1)
                 out.push_back({a, b});
         }
@@ -722,7 +730,7 @@ Mesh pair_into_quads(const std::vector<Vec3> &positions,
     const std::size_t count = indices.size() / 3;
     std::unordered_map<std::uint64_t, std::vector<std::uint32_t>> by_edge;
     for (std::uint32_t t = 0; t < count; ++t)
-        for (int k = 0; k < 3; ++k)
+        for (std::size_t k = 0; k < 3; ++k)
             by_edge[edge_key(indices[t * 3 + k], indices[t * 3 + (k + 1) % 3])]
                 .push_back(t);
     struct Candidate {
@@ -740,14 +748,14 @@ Mesh pair_into_quads(const std::vector<Vec3> &positions,
         // The quad: around triangle a, with b's far vertex inserted at the
         // shared edge.
         std::uint32_t far = npos;
-        for (int k = 0; k < 3; ++k) {
+        for (std::size_t k = 0; k < 3; ++k) {
             const auto v = indices[tb * 3 + k];
             if (v != s0 && v != s1)
                 far = v;
         }
         Face quad;
         quad.n = 0;
-        for (int k = 0; k < 3; ++k) {
+        for (std::size_t k = 0; k < 3; ++k) {
             const auto v = indices[ta * 3 + k];
             const auto next = indices[ta * 3 + (k + 1) % 3];
             quad.v[quad.n++] = v;
@@ -755,7 +763,7 @@ Mesh pair_into_quads(const std::vector<Vec3> &positions,
                 quad.v[quad.n++] = far;
         }
         float cost = 0.F;
-        for (int k = 0; k < 4; ++k) {
+        for (std::size_t k = 0; k < 4; ++k) {
             const Vec3 p = positions[quad.v[k]];
             const Vec3 e0 = normalize(positions[quad.v[(k + 1) % 4]] - p);
             const Vec3 e1 = normalize(positions[quad.v[(k + 3) % 4]] - p);
@@ -814,9 +822,9 @@ Mesh detail::subdivide(const Mesh &in) {
         out.positions.push_back(centre);
         const auto c = static_cast<std::uint32_t>(out.positions.size() - 1);
         for (std::uint8_t k = 0; k < f.n; ++k) {
-            const auto prev = f.v[(k + f.n - 1) % f.n];
+            const auto prev = f.v[before(k, f.n)];
             const auto v = f.v[k];
-            const auto next = f.v[(k + 1) % f.n];
+            const auto next = f.v[after(k, f.n)];
             out.faces.push_back(
                 {{v, midpoint(v, next), c, midpoint(prev, v)}, 4});
         }
@@ -858,7 +866,7 @@ dcc::Mesh clip_positive_x(const dcc::Mesh &in) {
         const std::array<std::uint32_t, 3> tri{
             in.indices[t], in.indices[t + 1], in.indices[t + 2]};
         std::vector<std::uint32_t> poly;
-        for (int k = 0; k < 3; ++k) {
+        for (std::size_t k = 0; k < 3; ++k) {
             const auto a = tri[static_cast<std::size_t>(k)];
             const auto b = tri[static_cast<std::size_t>((k + 1) % 3)];
             const bool a_in = in.vertices[a].position.x >= 0.F;
@@ -1033,7 +1041,7 @@ Mesh auto_retopo(const Reference &ref, const AutoOptions &options) {
         std::map<std::uint64_t, int> uses;
         for (const auto &f : m.faces)
             for (std::uint8_t k = 0; k < f.n; ++k)
-                ++uses[edge_key(f.v[k], f.v[(k + 1) % f.n])];
+                ++uses[edge_key(f.v[k], f.v[after(k, f.n)])];
         for (const auto &[key, count] : uses) {
             const auto a = static_cast<std::uint32_t>(key >> 32);
             const auto b = static_cast<std::uint32_t>(key & 0xFFFFFFFFU);
