@@ -1,10 +1,9 @@
 {
-  "source_sha256": "22e058cd2a224f4e0e4ec1df0136cebda5f58de7f55787f5e4cd148d406a67db",
+  "source_sha256": "38fb6a9853d64468a55cb8271f3fd86f86ad94e44746aab9255bbaab949f9ad2",
   "reviewed_documents": [
     "README.md",
-    "docs/PBR_PAINTING.md",
-    "docs/VIEWPORT_UX.md",
-    "docs/painting-sculpting.md"
+    "docs/CODE_STYLE.md",
+    "docs/DOCUMENTATION_MAINTENANCE.md"
   ],
-  "reason": "clang-format only, to satisfy the style ratchet on files the Linux fix touched. No behaviour change; README, VIEWPORT_UX, PBR_PAINTING and docs/README remain accurate."
+  "reason": "New Pages workflow only deploys site/ on pushes to main; it changes no build, test or style process, so DOCUMENTATION_MAINTENANCE and CODE_STYLE remain accurate."
 }

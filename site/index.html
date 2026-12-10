@@ -34,6 +34,7 @@ nav .links a:hover,nav .links a:focus-visible{color:#fff}
 .hero .lede{font-size:clamp(18px,1.6vw,21px);color:#d8d6cf;margin:20px 0 26px;max-width:34ch}
 .hero .meta{color:#9c9b95;font-size:15px;margin-top:22px}
 .btns{display:flex;gap:12px;flex-wrap:wrap}
+.get .btns{margin:18px 0}
 .btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:10px;font-weight:600;text-decoration:none;border:1px solid transparent}
 .btn.main{background:#c4e538;color:#10140a}
 .btn.main:hover{background:#d4f24f}
@@ -54,7 +55,7 @@ nav .links a:hover,nav .links a:focus-visible{color:#fff}
 .ex:nth-of-type(even) figure{order:2}
 .ex figure{margin:0}
 .ex .shot{border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px var(--line),0 18px 40px -24px rgba(0,0,0,.5)}
-.ex .shot img{width:100%}
+.ex .shot img,.ex .shot video{width:100%;height:auto;display:block}
 .kicker{display:inline-block;font-weight:600;font-size:15px;color:var(--vio);margin-bottom:10px}
 .ex ul{margin:14px 0 0;padding-left:20px}
 .ex li{margin-bottom:6px}
@@ -159,8 +160,8 @@ footer p{margin:0;max-width:70ch}
 
     <article class="ex">
       <figure>
-        <div class="shot"><img src="img/sculpt.jpg" alt="Formwright in voxel sculpt mode: the bust in the viewport, the Tool panel listing Block Out, Build, Planes, Detail and Adjust brushes" loading="lazy" width="1600" height="900"></div>
-        <figcaption class="label">Voxel sculpt mode on a 150k-triangle museum scan, revoxelised at 5 mm.</figcaption>
+        <div class="shot"><video src="media/blockout.mp4" poster="media/blockout.jpg" width="1600" height="900" autoplay muted loop playsinline preload="metadata" aria-label="A sphere becomes a creature: stamped shapes merge into the clay, clay strips build up, subtract carves, and a torus ring joins through the nose"></video></div>
+        <figcaption class="label">Blocking out from a sphere: stamps, clay strips, subtract, and a ring that joins through the nose.</figcaption>
       </figure>
       <div>
         <span class="kicker">Voxel sculpting</span>
@@ -177,8 +178,8 @@ footer p{margin:0;max-width:70ch}
 
     <article class="ex">
       <figure>
-        <div class="shot"><img src="img/paint.jpg" alt="The bust in material view with a painted harlequin top hat, gold brim, cyan plume and black moustache, the Paint tool active" loading="lazy" width="1600" height="900"></div>
-        <figcaption class="label">The hat was stamped on as volume, then painted: harlequin diamonds in relief, polished gold, glowing cyan, candy-apple gloss.</figcaption>
+        <div class="shot"><video src="media/voxel-paint.mp4" poster="media/voxel-paint.jpg" width="1600" height="900" autoplay muted loop playsinline preload="metadata" aria-label="A smart material coats the creature in mossy stone with relief, then copper horns, glowing blue eyes and a gold nose ring are painted on"></video></div>
+        <figcaption class="label">One click lays mossy stone, relief and all; then copper, glowing eyes and a gold ring, painted into the voxels.</figcaption>
       </figure>
       <div>
         <span class="kicker">Voxel PBR paint</span>
@@ -195,8 +196,8 @@ footer p{margin:0;max-width:70ch}
 
     <article class="ex">
       <figure>
-        <div class="shot"><img src="img/gameready.jpg" alt="UV Edit view of the generated light copy: 198 UV islands packed in the atlas with the painted texture" loading="lazy" width="1600" height="900"></div>
-        <figcaption class="label">The light copy of the painted bust in UV Edit: 198 islands carrying the baked paint.</figcaption>
+        <div class="shot"><video src="media/textured-copy.mp4" poster="media/textured-copy.jpg" width="1600" height="900" autoplay muted loop playsinline preload="metadata" aria-label="Game-Ready Copy decimates the painted creature to 20,000 triangles, unwraps it and bakes its paint; the wireframe and UV Edit views show the result"></video></div>
+        <figcaption class="label">The painted creature becomes a 20,000-triangle copy with 2K maps in about 5 seconds, ready to texture paint.</figcaption>
       </figure>
       <div>
         <span class="kicker">PBR texture painting</span>
@@ -209,8 +210,8 @@ footer p{margin:0;max-width:70ch}
           <li>Blur, smudge, clone and fill tools, with symmetry and pen pressure</li>
         </ul>
         <div class="fig">
-          <div><b>20,000</b><span>triangles, from 369,096</span></div>
-          <div><b>9.7 s</b><span>to decimate, unwrap and bake the bust</span></div>
+          <div><b>20,000</b><span>triangles in the copy</span></div>
+          <div><b>9.7 s</b><span>to decimate, unwrap and bake a 369,096-triangle scan</span></div>
         </div>
       </div>
     </article>
@@ -295,7 +296,11 @@ footer p{margin:0;max-width:70ch}
   <div class="wrap">
     <div>
       <h2>Get Formwright</h2>
-      <p>Formwright 0.4 runs on 64-bit Windows 10 and 11. The source release and Windows downloads are being prepared; this page will link to them when they go live.</p>
+      <p>Formwright 0.4 runs on 64-bit Windows 10 and 11. Download the zip, unzip it anywhere and run <code>formwright_viewport.exe</code>. The build is not code-signed, so Windows may warn about an unknown publisher: choose <b>More info</b>, then <b>Run anyway</b>.</p>
+      <div class="btns">
+        <a class="btn main" href="https://github.com/Teo-Asinari/formwright/releases/latest">Download for Windows</a>
+        <a class="btn ghost" href="https://github.com/Teo-Asinari/formwright">Source code</a>
+      </div>
       <p>It is free software under the GNU General Public License, version 3. You can use it for anything, read every line, and share your changes.</p>
     </div>
     <div class="card">
@@ -316,5 +321,12 @@ footer p{margin:0;max-width:70ch}
     <p>Formwright is licensed under GPL-3.0. Bust scan: George Washington after Jean-Antoine Houdon, National Portrait Gallery, Smithsonian Institution, released CC0. Blender is a trademark of the Blender Foundation; Formwright is not affiliated with it.</p>
   </div>
 </footer>
+<script>
+// Demo clips loop silently; with reduced motion they wait for a click.
+if (matchMedia('(prefers-reduced-motion: reduce)').matches)
+  for (const v of document.querySelectorAll('video[autoplay]')) {
+    v.removeAttribute('autoplay'); v.pause(); v.controls = true;
+  }
+</script>
 </body>
 </html>
