@@ -1,8 +1,9 @@
 {
-  "source_sha256": "d256fc91dd01aeadfc87468f0a4ae46ed90d4aa1799526489f9871287f7728c4",
+  "source_sha256": "3636f2859ec47ba3befdd609a9fa50c8187311c016888b6df12417ce8f2c207a",
   "reviewed_documents": [
     "README.md",
-    "docs/README.md"
+    "docs/CODE_STYLE.md",
+    "docs/DOCUMENTATION_MAINTENANCE.md"
   ],
-  "reason": "Same glTF reader, now reading through std::ifstream instead of fopen, which MSVC rejects as deprecated under warnings-as-errors. No behaviour change."
+  "reason": "CI triggers, concurrency and the clang-tidy sweep's schedule change; CODE_STYLE.md updated to describe the weekly sweep. The ratchet and docs checks are unchanged."
 }

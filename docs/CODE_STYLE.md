@@ -58,7 +58,8 @@ identifier-naming, function-size, and cognitive-complexity checks.
 Function-size and cognitive-complexity findings are errors only in files a
 change creates; in existing files every clang-tidy finding is reported but does
 not fail the check, so touching an old, long function never blocks a fix. Tests still receive the 79-column and formatting
-checks. The broader static-analysis job remains useful for other diagnostics.
+checks. A weekly `clang-tidy sweep` workflow (also runnable by hand) puts
+every file through clang-tidy for the diagnostics the ratchet does not reach.
 
 Surface voxel painting has a separate `sculpt.surface_paint` correctness
 entry (`dcc_voxel_surface_paint_tests`). It checks spatial queries against an

@@ -1,0 +1,29 @@
+name: clang-tidy sweep
+
+# Every file through clang-tidy, which takes about half an hour. Changes are
+# checked faster where they happen: the style ratchet in CI runs clang-tidy
+# on the files a pull request touches. This sweep catches the rest weekly.
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  clang-tidy:
+    name: clang-tidy (all files)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: sudo apt-get update && sudo apt-get install -y libopenexr-dev libopencolorio-dev clang-format clang-tidy ninja-build
+      - run: python -m pip install -r requirements-dev.txt
+      - run: clang-format --dry-run --Werror src/python/buffer_module.cpp
+      - run: cmake --preset dev -DFORMWRIGHT_ENABLE_CLANG_TIDY=ON -DFORMWRIGHT_BUILD_VIEWPORT=OFF -DFORMWRIGHT_BUILD_OPENSUBDIV=OFF -DFORMWRIGHT_LOCAL_STYLE=OFF -DFORMWRIGHT_WARNINGS_AS_ERRORS=OFF
+      - run: cmake --build --preset dev --parallel 2
