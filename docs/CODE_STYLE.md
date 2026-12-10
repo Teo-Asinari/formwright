@@ -4,6 +4,16 @@ Formwright uses a ratcheted style policy. Existing code is not reformatted in
 bulk; every changed project C++ file must meet the policy before it lands.
 This keeps diffs reviewable while steadily making the codebase easier to scan.
 
+Compiler warnings follow the same ratchet on Linux. GCC and Clang report
+warnings MSVC does not (mostly `-Wsign-conversion` and
+`-Wmissing-field-initializers`), and the code is not yet warning-clean there.
+Until it is, CI's Linux build, sanitizer and fuzz jobs configure with
+`-DFORMWRIGHT_WARNINGS_AS_ERRORS=OFF` so their tests still run. The
+non-blocking **Linux warnings** job lists every remaining warning, and the
+style check below holds each changed file to `-Werror`. When that job passes,
+make it blocking and drop the override from the other jobs. Local builds and
+the Windows build keep warnings as errors on.
+
 ## Required shape
 
 - Lines are limited to 79 columns (`.clang-format` uses a 79-column limit).
