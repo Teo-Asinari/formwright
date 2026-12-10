@@ -127,7 +127,7 @@ footer p{margin:0;max-width:70ch}
   <div class="wrap">
     <div>
       <h1>Formwright</h1>
-      <p class="lede">Sculpt in voxels and paint with real materials as you go. One command turns the result into a game-ready asset.</p>
+      <p class="lede">Sculpt in voxels and paint with real materials as you go. When the form is settled, carry the paint onto a light, UV-mapped copy and keep painting in full PBR.</p>
       <div class="btns">
         <a class="btn main" href="#features">See what it does</a>
         <a class="btn ghost" href="#blender">Formwright vs Blender</a>
@@ -144,8 +144,8 @@ footer p{margin:0;max-width:70ch}
 <div class="strip" aria-label="Highlights">
   <div><b>Voxel sculpting</b><span>No topology to fight</span></div>
   <div><b>PBR in the clay</b><span>Paint metal, gloss and glow</span></div>
-  <div><b>No UVs until export</b><span>Seams come last, automatically</span></div>
-  <div><b>10 seconds</b><span>From sculpt to game asset</span></div>
+  <div><b>No UVs until you want them</b><span>Seams come last, automatically</span></div>
+  <div><b>Full PBR texturing</b><span>Layers, masks and smart materials</span></div>
   <div><b>Opens .blend</b><span>No Blender install needed</span></div>
 </div>
 
@@ -195,17 +195,22 @@ footer p{margin:0;max-width:70ch}
 
     <article class="ex">
       <figure>
-        <div class="shot"><img src="img/gameready.jpg" alt="UV Edit view of the generated game copy: 198 UV islands packed in the atlas with the painted texture" loading="lazy" width="1600" height="900"></div>
-        <figcaption class="label">The game copy of the painted bust, opened in UV Edit.</figcaption>
+        <div class="shot"><img src="img/gameready.jpg" alt="UV Edit view of the generated light copy: 198 UV islands packed in the atlas with the painted texture" loading="lazy" width="1600" height="900"></div>
+        <figcaption class="label">The light copy of the painted bust in UV Edit: 198 islands carrying the baked paint.</figcaption>
       </figure>
       <div>
-        <span class="kicker">Game-Ready Copy</span>
-        <h3>One command from sculpt to engine</h3>
-        <p>Game-Ready Copy decimates the sculpt, unwraps it, and bakes every painted channel into texture maps. The result is added beside the original, ready for glTF export. Undo removes it.</p>
+        <span class="kicker">PBR texture painting</span>
+        <h3>Keep painting once it has UVs</h3>
+        <p>Game-Ready Copy decimates the sculpt, unwraps it and bakes every painted channel into texture maps, in seconds. Open that copy, or any UV-mapped mesh you bring in, in the texture painter and carry on.</p>
+        <ul>
+          <li>Layers, folders and blend modes, with masks built from strokes, generators and fills</li>
+          <li>Fill and filter layers, and smart materials that find edges and crevices from baked maps</li>
+          <li>One stroke writes colour, roughness, metal, normal, height and glow together</li>
+          <li>Blur, smudge, clone and fill tools, with symmetry and pen pressure</li>
+        </ul>
         <div class="fig">
           <div><b>20,000</b><span>triangles, from 369,096</span></div>
-          <div><b>2K</b><span>colour, roughness, metal, normal, glow</span></div>
-          <div><b>9.7 s</b><span>for the bust above</span></div>
+          <div><b>9.7 s</b><span>to decimate, unwrap and bake the bust</span></div>
         </div>
       </div>
     </article>
@@ -246,7 +251,7 @@ footer p{margin:0;max-width:70ch}
         <div class="vbl"><span class="tag">Blender</span><p>Texture paint runs on the CPU, one image at a time, then uploads changed tiles to the GPU.</p></div>
       </div>
       <div class="vrow">
-        <h3>Sculpt to game asset</h3>
+        <h3>Sculpt to textured mesh</h3>
         <div class="vfw"><span class="tag">Formwright</span><p>Game-Ready Copy decimates, unwraps and bakes every channel in one command: 9.7 s for a 369,096-triangle bust.</p></div>
         <div class="vbl"><span class="tag">Blender</span><p>Decimate or retopologise, unwrap, set up a bake target per map, then bake each one.</p></div>
       </div>
@@ -272,14 +277,14 @@ footer p{margin:0;max-width:70ch}
       <li><b>Block out</b><span>Stamps, tubes and kitbash parts</span></li>
       <li><b>Build</b><span>Clay, planes and detail brushes</span></li>
       <li><b>Paint</b><span>PBR materials, patterns and relief</span></li>
-      <li><b>Game-Ready Copy</b><span>Decimate, unwrap, bake</span></li>
-      <li><b>Render or export</b><span>Path trace it, or send glTF to your engine</span></li>
+      <li><b>Texture</b><span>Decimate, unwrap, bake, then paint in layers</span></li>
+      <li><b>Render or export</b><span>Path trace it, or export glTF</span></li>
     </ol>
     <div class="more">
       <div><b>Surface sculpting</b><span>Mesh-based brushes for the final pass on a fixed topology.</span></div>
       <div><b>Retopology</b><span>Auto Retopo lays a clean all-quad mesh over a sculpt.</span></div>
       <div><b>Map baking</b><span>A guided five-step bake from high-poly to low-poly.</span></div>
-      <div><b>GPU texture painting</b><span>Layers, and several channels in one stroke, on UV-mapped meshes.</span></div>
+      <div><b>Opens your meshes for painting</b><span>Bring in any UV-mapped glTF, OBJ or .blend model and texture paint it.</span></div>
       <div><b>Opens your files</b><span>glTF 2.0, OBJ, and Blender .blend from 2.7x to 5.1.</span></div>
       <div><b>Scriptable by agents</b><span>A JSON command interface lets scripts and AI agents drive the app headless.</span></div>
     </div>

@@ -2,9 +2,15 @@
 
 Formwright is a free 3D sculpting and painting app for Windows. You sculpt in
 voxels, like clay, and every stroke can carry a full PBR material: colour,
-metallic, roughness, emission and subsurface. When the model is done, one
-command turns it into a game-ready asset: decimated, UV-unwrapped and baked
-to texture maps, ready for Unity, Unreal, Godot or Blender.
+metallic, roughness, emission and subsurface.
+
+When the form is settled, the painting can carry on in texture space. One
+command decimates and unwraps the sculpt and bakes its paint into texture
+maps; from there, or on any UV-mapped mesh you bring in, Formwright is a full
+PBR texture painter: a layer stack with masks, folders, fill and filter
+layers, smart materials, and brushes that write several channels in one
+stroke. Render the result in the built-in path tracer, or export glTF for
+Blender, a game engine or anything else that reads it.
 
 ## Download
 
@@ -25,7 +31,7 @@ To build it yourself, see [BUILDING.md](BUILDING.md).
 
 ## Quick start
 
-Five minutes from a cube to an asset in your game engine.
+Five minutes from a cube to a painted, textured model.
 
 1. **Start sculpting.** A new session opens with a cube and a welcome card:
    choose **Sculpt in clay**. (Later, press `Y` or pick **Sculpt** in the mode
@@ -40,17 +46,44 @@ Five minutes from a cube to an asset in your game engine.
    glowing paint and skin all live in the clay itself. Turn on **Sculpt with
    this material** and new clay comes out already painted.
 4. **Finish the sculpt.** `Tab` or `Y` puts the result back onto the object.
-5. **Make it game-ready.** **File > Game-Ready Copy** builds a light copy
+5. **Make a textured copy.** **File > Game-Ready Copy** builds a light copy
    beside your sculpt (20,000 triangles, 2K texture maps) with your paint
    baked into its textures.
-6. **Export.** Select the copy and use **File > Export glTF** (`Ctrl+Shift+E`)
-   to write a `.glb` file. **File > Export for Engine** does steps 5 and 6 in
-   one go, straight from the sculpt.
-7. **Save.** `Ctrl+S` saves the whole project, voxels and paint included.
+6. **Keep painting.** Select the copy and press `P` to texture paint it.
+   `Ctrl+N` adds a layer, `Shift+1` to `Shift+6` arm the channels a stroke
+   writes, and `B` cycles paint, blur, smudge, clone and fill. See
+   [Texture painting](#texture-painting) below.
+7. **Export.** Select the copy and use **File > Export glTF** (`Ctrl+Shift+E`)
+   to write a `.glb` file. **File > Export for Engine** makes the copy and
+   exports it in one go, straight from the sculpt.
+8. **Save.** `Ctrl+S` saves the whole project, voxels and paint included.
    The first time, it asks where (it suggests `Documents\Formwright`).
 
 Lost? `Ctrl+P` searches every command by name, `F1` lists the keys, and
 Formwright writes a recovery copy of unsaved work every few minutes.
+
+## Texture painting
+
+Voxel paint lives in the clay, so it needs no UVs. Once a model has them,
+whether it is a decimated copy of a sculpt or a mesh you imported, `P` opens
+a GPU texture-painting session on it, seeded from its material so nothing is
+lost.
+
+- **Six PBR channels:** base colour, roughness, metallic, normal, height and
+  emission. Arm any of them and one stroke writes them all.
+- **Layers** with normal, multiply, add and screen blending, folders,
+  per-layer opacity and visibility.
+- **Masks** that stack painted strokes, procedural generators, fills and
+  levels, and can be anchored to the layers below.
+- **Fill layers, filter layers and smart materials:** 41 procedural
+  materials and 15 smart materials that read baked curvature and ambient
+  occlusion to place wear, dirt and patina.
+- **Tools:** paint, blur, sharpen, smudge, clone and fill, with pressure,
+  symmetry and tri-planar fills.
+- **Baking:** a guided five-step bake from a high-poly sculpt to the
+  low-poly's UVs, for normal, height, AO, curvature and the PBR maps.
+
+The [PBR painting guide](docs/PBR_PAINTING.md) covers each in detail.
 
 ## Using your model elsewhere
 

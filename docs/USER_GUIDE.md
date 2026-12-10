@@ -835,9 +835,9 @@ Painting always lands in the **active** layer, and the channel textures the
 mesh shader samples are the GPU composite of the visible stack — the
 premultiplied twin of `dcc::PbrMaterialDocument::composite` for normal,
 multiply, add and screen. The composite is rebuilt only when a layer texture,
-its visibility, or the stack itself changes. Masks, groups and per-channel
-visibility exist in the CPU document but are not yet exposed by the viewport
-UI, which sets one visibility flag and one opacity per layer.
+its visibility, or the stack itself changes. Layers also take masks, folders,
+fill and filter layers and smart materials; the
+[PBR painting guide](PBR_PAINTING.md) covers each, with its keys.
 
 ### Undo
 
