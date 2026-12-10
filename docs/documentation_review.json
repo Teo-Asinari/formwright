@@ -1,11 +1,10 @@
 {
-  "source_sha256": "b57b3d4bc51c8b22a3f5649d38020921f87e05017f55a648043f286bfc23f11e",
+  "source_sha256": "22e058cd2a224f4e0e4ec1df0136cebda5f58de7f55787f5e4cd148d406a67db",
   "reviewed_documents": [
     "README.md",
     "docs/PBR_PAINTING.md",
-    "docs/README.md",
     "docs/VIEWPORT_UX.md",
     "docs/painting-sculpting.md"
   ],
-  "reason": "Linux compile fixes only: an include, a pen-state guard on the SDL2 path, and json::Value's member type changed from std::pair to an equivalent aggregate. No user-visible behaviour, file format or interaction changes, so README, VIEWPORT_UX, PBR_PAINTING and docs/README remain accurate."
+  "reason": "clang-format only, to satisfy the style ratchet on files the Linux fix touched. No behaviour change; README, VIEWPORT_UX, PBR_PAINTING and docs/README remain accurate."
 }

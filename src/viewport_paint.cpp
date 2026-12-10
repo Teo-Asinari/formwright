@@ -3061,9 +3061,9 @@ namespace {
 std::filesystem::path user_smart_material_dir() {
 #if defined(_WIN32)
     const char *base = SDL_getenv("LOCALAPPDATA");
-    return base == nullptr
-               ? std::filesystem::path{}
-               : std::filesystem::path(base) / "Formwright" / "smart_materials";
+    return base == nullptr ? std::filesystem::path{}
+                           : std::filesystem::path(base) / "Formwright" /
+                                 "smart_materials";
 #else
     const char *home = SDL_getenv("HOME");
     return home == nullptr ? std::filesystem::path{}
@@ -3354,10 +3354,10 @@ std::vector<std::filesystem::path> Viewport::smart_material_library() const {
     std::error_code error;
     const auto bundled =
         executable_directory() / "resources" / "smart_materials";
-    const auto builtin =
-        std::filesystem::is_directory(bundled, error)
-            ? bundled
-            : std::filesystem::path(FORMWRIGHT_RESOURCE_DIR) / "smart_materials";
+    const auto builtin = std::filesystem::is_directory(bundled, error)
+                             ? bundled
+                             : std::filesystem::path(FORMWRIGHT_RESOURCE_DIR) /
+                                   "smart_materials";
     for (const auto &root : {builtin, user_smart_material_dir()}) {
         if (!std::filesystem::is_directory(root, error))
             continue;
@@ -4297,8 +4297,9 @@ void Viewport::save_as() {
     }
 }
 
-// Where Save As starts for a project that has no file yet: Documents\Formwright,
-// made on first use. Falls back to the dialog's own default.
+// Where Save As starts for a project that has no file yet:
+// Documents\Formwright, made on first use. Falls back to the dialog's own
+// default.
 std::filesystem::path Viewport::default_project_folder() {
 #if defined(_WIN32)
     const char *home = SDL_getenv("USERPROFILE");

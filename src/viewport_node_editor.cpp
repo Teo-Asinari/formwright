@@ -4602,8 +4602,8 @@ bool Viewport::node_editor_mouse(const SDL_Event &event, int width,
     }
     if (event.type != SDL_MOUSEBUTTONDOWN)
         return false;
-    const auto p =
-        point(formwright_sdl::button_x(event), formwright_sdl::button_y(event));
+    const auto p = point(formwright_sdl::button_x(event),
+                         formwright_sdl::button_y(event));
     ed.mouse_x = p[0];
     ed.mouse_y = p[1];
     ed.tip_hidden = true; // until the mouse rests on something else
