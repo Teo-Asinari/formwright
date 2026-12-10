@@ -54,7 +54,11 @@ jobs:
 
       - run: cmake --preset windows-release -DFORMWRIGHT_BUILD_OPENSUBDIV=OFF -DFORMWRIGHT_LOCAL_STYLE=OFF
       - run: cmake --build --preset windows-release --parallel 2
-      - run: ctest --preset windows-release
+      # Frame-time budgets (label perf) measure the machine, and a shared
+      # four-core runner misses them though the build is fine. They skip
+      # themselves below four hardware threads, so private repos' two-core
+      # runners never ran them; public repos' four-core runners do.
+      - run: ctest --preset windows-release --label-exclude perf
 
       # The viewport looks for its data beside the executable: the splash
       # and worlds\ directly, materials under resources\ (see

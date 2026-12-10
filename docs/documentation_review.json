@@ -1,9 +1,9 @@
 {
-  "source_sha256": "38fb6a9853d64468a55cb8271f3fd86f86ad94e44746aab9255bbaab949f9ad2",
+  "source_sha256": "6acb4363bca5ba8edcd544148eb1c7a9251ad54b389953d7e1dd88ac24fff0da",
   "reviewed_documents": [
     "README.md",
     "docs/CODE_STYLE.md",
     "docs/DOCUMENTATION_MAINTENANCE.md"
   ],
-  "reason": "New Pages workflow only deploys site/ on pushes to main; it changes no build, test or style process, so DOCUMENTATION_MAINTENANCE and CODE_STYLE remain accurate."
+  "reason": "Release workflow only: the release ctest run now excludes perf-labelled frame-time budgets. BUILDING.md's publishing section describes running the tests without naming labels, and CODE_STYLE / DOCUMENTATION_MAINTENANCE are unaffected."
 }
