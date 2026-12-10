@@ -3538,7 +3538,7 @@ void Viewport::place_node(const std::string &base, dcc::json::Value node) {
     for (int i = 2; nodes->get(name) != nullptr; ++i)
         name = base + "_" + std::to_string(i);
     remember_node_doc();
-    nodes->members.emplace_back(name, std::move(node));
+    nodes->members.push_back({name, std::move(node)});
     const auto view = view_of(ed);
     const std::array<float, 2> at{view.at_x(ed.mouse_x) -
                                       node_width(type) * 0.5F,
@@ -3638,7 +3638,7 @@ void Viewport::duplicate_nodes() {
         return;
     }
     remember_node_doc();
-    std::vector<std::pair<std::string, Value>> made;
+    std::vector<dcc::json::Member> made;
     for (const auto &[name, fresh] : copies) {
         Value body = *nodes->get(name);
         for (const auto &[key, from] : links_of(body)) {
@@ -3651,7 +3651,7 @@ void Viewport::duplicate_nodes() {
                                   ? to->second
                                   : to->second + ":" + from.output));
         }
-        made.emplace_back(fresh, std::move(body));
+        made.push_back({fresh, std::move(body)});
     }
     std::vector<std::pair<std::string, std::array<float, 2>>> places;
     for (const auto &[name, fresh] : copies)
@@ -3814,7 +3814,7 @@ void Viewport::finish_node_trail(bool reroute) {
             auto node = Value::object();
             node.set("type", Value::of(std::string("reroute")));
             node.set("input", Value::of(c.text));
-            ed.nodes()->members.emplace_back(name, std::move(node));
+            ed.nodes()->members.push_back({name, std::move(node)});
             placed.emplace_back(
                 name,
                 std::array<float, 2>{view.at_x(c.at[0]) - kReroute * 0.5F,
@@ -4059,7 +4059,7 @@ void Viewport::make_node_group() {
     if (Value *places = member(*ed.scope(), "layout"))
         std::erase_if(places->members,
                       [&](const auto &m) { return inside(m.first); });
-    ed.nodes()->members.emplace_back(instance, bind);
+    ed.nodes()->members.push_back({instance, bind});
     set_place(*ed.scope(), instance, {(x0 + x1) * 0.5F - 80.F, mid - 30.F});
     const auto at = index_of(*ed.nodes(), instance);
     // Last: adding the group moves what the document holds.
@@ -4156,7 +4156,7 @@ void Viewport::ungroup_node() {
     };
     // A constant where a link was: in the parameter if it holds one, else
     // in a node of its own.
-    std::vector<std::pair<std::string, Value>> added;
+    std::vector<dcc::json::Member> added;
     const auto set_from = [&](Value &body, const dcc::world::ParamInfo &p,
                               Value v) {
         if (v.kind == Kind::string || holds(p.kind, v)) {
@@ -4168,7 +4168,7 @@ void Viewport::ungroup_node() {
         constant.set("type", Value::of(std::string(number ? "value" : "rgb")));
         constant.set(number ? "value" : "color", std::move(v));
         const std::string name = fresh(p.name);
-        added.emplace_back(name, std::move(constant));
+        added.push_back({name, std::move(constant)});
         put(body, p.name, Value::of(name));
     };
     for (const auto &[name, body] : inner->members) {
@@ -4181,7 +4181,7 @@ void Viewport::ungroup_node() {
             if (v != nullptr && v->kind == Kind::string && linkable(p.kind))
                 set_from(copy, p, outside(v->text));
         }
-        added.emplace_back(to->second, std::move(copy));
+        added.push_back({to->second, std::move(copy)});
     }
     // What read the group node reads what its group gave that output.
     const auto gave = [&](std::string key) -> Value {
@@ -4791,7 +4791,7 @@ void Viewport::view_compositor_node(std::size_t index) {
             viewer = "viewer_" + std::to_string(i);
         auto made = Value::object();
         made.set("type", Value::of(std::string("viewer")));
-        nodes->members.emplace_back(viewer, std::move(made));
+        nodes->members.push_back({viewer, std::move(made)});
         // Beside the node it shows; set_place can move the nodes.
         const auto at = place_of(*ed.scope(), name);
         set_place(*ed.scope(), viewer,
@@ -5903,7 +5903,7 @@ void take_volume(Editor &ed, const dcc::PreviewMaterial &m) {
             name = "Principled Volume_" + std::to_string(i);
         auto made = Value::object();
         made.set("type", Value::of(std::string("principled_volume")));
-        nodes->members.emplace_back(name, std::move(made));
+        nodes->members.push_back({name, std::move(made)});
         put(*member(*nodes, out_name), "volume", Value::of(name));
         node = member(*nodes, name);
     }

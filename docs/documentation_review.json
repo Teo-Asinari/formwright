@@ -1,9 +1,11 @@
 {
-  "source_sha256": "dc7f6a7bcf5ddc34d51cf3ae8bf7d53aa8454c88a25c63f999381073d1e9c98f",
+  "source_sha256": "b57b3d4bc51c8b22a3f5649d38020921f87e05017f55a648043f286bfc23f11e",
   "reviewed_documents": [
     "README.md",
-    "docs/CODE_STYLE.md",
-    "docs/DOCUMENTATION_MAINTENANCE.md"
+    "docs/PBR_PAINTING.md",
+    "docs/README.md",
+    "docs/VIEWPORT_UX.md",
+    "docs/painting-sculpting.md"
   ],
-  "reason": "Packaging fix: the release .sha256 file is written with an LF line ending so sha256sum -c works outside Windows. README, CODE_STYLE.md and DOCUMENTATION_MAINTENANCE.md describe nothing about the checksum format and stay accurate."
+  "reason": "Linux compile fixes only: an include, a pen-state guard on the SDL2 path, and json::Value's member type changed from std::pair to an equivalent aggregate. No user-visible behaviour, file format or interaction changes, so README, VIEWPORT_UX, PBR_PAINTING and docs/README remain accurate."
 }

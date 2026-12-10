@@ -829,7 +829,7 @@ std::optional<json::Value> bypass(const json::Value *nodes) {
             if (value.kind == json::Kind::string && spec != nullptr &&
                 is_link_param(*spec, key)) {
                 if (const auto link = follow(value.text))
-                    copy.members.emplace_back(key, json::Value::of(*link));
+                    copy.members.push_back({key, json::Value::of(*link)});
                 continue;
             }
             copy.members.push_back({key, value});

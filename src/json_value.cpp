@@ -117,7 +117,7 @@ class JsonReader {
                 skip();
                 std::string key = string();
                 expect(':');
-                value.members.emplace_back(std::move(key), parse(depth + 1));
+                value.members.push_back({std::move(key), parse(depth + 1)});
             } while (take(','));
             expect('}');
         } else if (ch == '[') {

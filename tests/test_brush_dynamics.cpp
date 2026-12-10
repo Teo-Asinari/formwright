@@ -1,5 +1,6 @@
 #include "dcc/brush_dynamics.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <iostream>
 #include <source_location>

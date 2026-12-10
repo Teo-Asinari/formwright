@@ -106,8 +106,7 @@ Value renamed(const Value &node, const std::string &prefix,
 // Replaces one instance with its group's nodes, into `out`; what links to
 // its inputs and outputs read instead goes into `aliases`.
 void expand(const std::string &name, const Value &instance,
-            const Value *groups,
-            std::vector<std::pair<std::string, Value>> &out,
+            const Value *groups, std::vector<json::Member> &out,
             std::map<std::string, Value> &aliases, GroupParams params,
             bool image_constants) {
     const Value *group_name = instance.get("group");
@@ -165,7 +164,7 @@ void expand(const std::string &name, const Value &instance,
         } else {
             if (out.size() >= 4096)
                 throw std::length_error("expanded graph exceeds 4096 nodes");
-            out.emplace_back(prefix + inner, renamed(body, prefix, params));
+            out.push_back({prefix + inner, renamed(body, prefix, params)});
         }
     }
 }
@@ -321,7 +320,7 @@ json::Value flatten_groups(const json::Value &doc, GroupParams params,
             throw std::invalid_argument(
                 "world graph: groups nest more than 16 deep -- does a group "
                 "use itself?");
-        std::vector<std::pair<std::string, Value>> out;
+        std::vector<json::Member> out;
         std::map<std::string, Value> aliases;
         for (const auto &[name, body] : members) {
             if (out.size() >= 4096)
@@ -330,12 +329,12 @@ json::Value flatten_groups(const json::Value &doc, GroupParams params,
                 expand(name, body, groups, out, aliases, params,
                        image_constants);
             else
-                out.emplace_back(name, body);
+                out.push_back({name, body});
         }
         // Links into instances and out of them now read what they stand
         // for; a constant goes into the parameter, or into a node of its
         // own where the parameter takes only links.
-        std::vector<std::pair<std::string, Value>> constants;
+        std::vector<json::Member> constants;
         for (auto &[name, body] : out) {
             const auto type = type_of(body);
             for (auto &[key, v] : body.members) {
@@ -373,7 +372,7 @@ json::Value flatten_groups(const json::Value &doc, GroupParams params,
                         node.set("alpha", now.items[3]);
                     }
                 }
-                constants.emplace_back(held, std::move(node));
+                constants.push_back({held, std::move(node)});
                 v = Value::of(held);
             }
         }

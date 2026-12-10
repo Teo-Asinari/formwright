@@ -4247,7 +4247,12 @@ void Viewport::release_lost_stroke() {
 #if !FORMWRIGHT_SDL3
     int x{}, y{};
     const auto buttons = SDL_GetGlobalMouseState(&x, &y);
-    const bool down = (buttons & SDL_BUTTON_LMASK) != 0 || tablet.pen;
+#if FORMWRIGHT_HAS_PEN
+    const bool pen_down = tablet.pen;
+#else
+    const bool pen_down = false;
+#endif
+    const bool down = (buttons & SDL_BUTTON_LMASK) != 0 || pen_down;
     const auto now = formwright_sdl::ticks();
     if (down) {
         stroke_up_since = 0;

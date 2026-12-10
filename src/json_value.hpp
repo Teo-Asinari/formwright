@@ -13,33 +13,58 @@ namespace dcc::json {
 
 enum class Kind { null, boolean, number, string, array, object };
 
+struct Member;
+
 struct Value {
     Kind kind{};
     double number{};
     bool boolean{};
     std::string text;
     std::vector<Value> items;
-    std::vector<std::pair<std::string, Value>> members;
-    [[nodiscard]] const Value *get(std::string_view key) const {
-        for (const auto &[k, v] : members)
-            if (k == key)
-                return &v;
-        return nullptr;
-    }
-    static Value object() { return Value{Kind::object, {}, {}, {}, {}, {}}; }
-    static Value array() { return Value{Kind::array, {}, {}, {}, {}, {}}; }
-    static Value of(double v) {
-        return Value{Kind::number, v, {}, {}, {}, {}};
-    }
-    static Value of(bool v) { return Value{Kind::boolean, {}, v, {}, {}, {}}; }
-    static Value of(std::string v) {
-        return Value{Kind::string, {}, {}, std::move(v), {}, {}};
-    }
-    Value &set(std::string key, Value value) {
-        members.emplace_back(std::move(key), std::move(value));
-        return *this;
-    }
+    // A vector of the forward-declared Member, not of std::pair: a vector
+    // may hold an incomplete element type, but std::pair<std::string, Value>
+    // instantiates its constraints with Value still incomplete, which
+    // libstdc++ 14 under Clang rejects. The bodies below wait for Member.
+    std::vector<Member> members;
+    [[nodiscard]] const Value *get(std::string_view key) const;
+    static Value object();
+    static Value array();
+    static Value of(double v);
+    static Value of(bool v);
+    static Value of(std::string v);
+    Value &set(std::string key, Value value);
 };
+
+// One member of a JSON object. Named like std::pair's, so `.first`,
+// `.second` and structured bindings read the same.
+struct Member {
+    std::string first;
+    Value second;
+};
+
+inline const Value *Value::get(std::string_view key) const {
+    for (const auto &[k, v] : members)
+        if (k == key)
+            return &v;
+    return nullptr;
+}
+inline Value Value::object() {
+    return Value{Kind::object, {}, {}, {}, {}, {}};
+}
+inline Value Value::array() { return Value{Kind::array, {}, {}, {}, {}, {}}; }
+inline Value Value::of(double v) {
+    return Value{Kind::number, v, {}, {}, {}, {}};
+}
+inline Value Value::of(bool v) {
+    return Value{Kind::boolean, {}, v, {}, {}, {}};
+}
+inline Value Value::of(std::string v) {
+    return Value{Kind::string, {}, {}, std::move(v), {}, {}};
+}
+inline Value &Value::set(std::string key, Value value) {
+    members.push_back(Member{std::move(key), std::move(value)});
+    return *this;
+}
 
 // Throws std::invalid_argument naming `what` and the byte offset.
 [[nodiscard]] Value parse(std::string_view text, const char *what);
