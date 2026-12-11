@@ -260,6 +260,9 @@ struct Viewport {
     // input (or 100 ms) instead of drawing the same frame 60 times a second.
     int quiet_frames = 0;
     bool scene_reused = false, scene_cached = false;
+    // Whether the kept scene was drawn for a clean capture (no overlays): a
+    // frame of the other kind draws afresh rather than reuse it.
+    bool scene_was_clean = false;
     std::uint64_t still_key = 0;
     int scene_age = 0;
     void render_ui(FrameLocals &locals);
@@ -569,6 +572,19 @@ struct Viewport {
     // 1/capture_fps per captured frame (replay_clock).
     double capture_fps = 0.0;
     double capture_clock = 0.0;
+    // `clean` on `record` or `screenshot`: the frame is taken when the scene
+    // is drawn and before the interface goes over it, and the scene leaves
+    // out its overlays (reticle, tube ghost, gizmos), so a demo video or
+    // still shows the model alone.
+    bool capture_clean = false;
+    bool frame_shot_clean = false;
+    [[nodiscard]] bool clean_frame() const {
+        return (frame_capture && capture_clean) ||
+               (!frame_shot.empty() && frame_shot_clean);
+    }
+    // Takes the frame for `screenshot` and `record`; `clean` says which of
+    // the two points in a frame this is, so each is taken once.
+    void take_frame_captures(bool clean);
     [[nodiscard]] double replay_clock() const;
     // The agent's `view_lock`: frames are drawn from this pose while strokes
     // replay from their own cameras, so a recording holds one angle.

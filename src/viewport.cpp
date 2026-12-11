@@ -1089,7 +1089,9 @@ int Viewport::run() {
         other_cpu_ms = std::chrono::duration<double, std::milli>(
                            std::chrono::steady_clock::now() - frame_start)
                            .count();
-        scene_reused = scene_may_reuse();
+        scene_reused =
+            scene_may_reuse() && scene_was_clean == clean_frame();
+        scene_was_clean = clean_frame();
         scene_input = false;
         scene_timer.begin();
         const auto cpu_start = std::chrono::steady_clock::now();

@@ -89,12 +89,16 @@ constexpr MethodDoc kMethods[]{
      "sculpt or paint strokes through the replay path, in the current mode "
      "and object; answers when they have landed. They leave what the hand "
      "sculpted unchanged unless protect: false"},
-    {"screenshot", "path?: string", "writes the next frame as PNG"},
-    {"record", "path?: string, stop?: bool, fps?: number",
+    {"screenshot", "path?: string, clean?: bool",
+     "writes the next frame as PNG; clean: the scene alone, without the "
+     "interface or the scene's overlays"},
+    {"record", "path?: string, stop?: bool, fps?: number, clean?: bool",
      "writes every frame as PNG to a folder, with frames.txt giving each "
      "frame's time, until record stop: true; answers the folder and frames. "
      "With fps, strokes replay on the recording's clock (1/fps a frame), so "
-     "the frames play back smoothly at that rate however slowly they drew"},
+     "the frames play back smoothly at that rate however slowly they drew. "
+     "clean: the scene alone, without the interface, the brush reticle, "
+     "the tube's ghost or gizmos"},
     {"view_lock", "on: bool",
      "on: every frame is drawn from the camera as it is now, while strokes "
      "still replay from their own cameras; off: back to the working camera"},
@@ -884,6 +888,10 @@ void op_state(Viewport &v, Request &r) {
                      .boolean("running", v.live_trace != nullptr)
                      .integer("samples",
                               static_cast<std::int64_t>(v.live_samples))
+                     // Moves on with every image a CPU denoiser publishes,
+                     // so a caller can wait for the denoised one.
+                     .integer("image", static_cast<std::int64_t>(
+                                           v.live_trace_revision))
                      .boolean("gpu", v.live_trace_on_gpu)
                      .boolean("hardware", v.gpu_live_tracer &&
                                               v.gpu_live_tracer->hardware())
@@ -1443,8 +1451,10 @@ void op_screenshot(Viewport &v, Request &r) {
                     : v.agent_inbox() / "shots" / (r.id + ".png");
     std::error_code ec;
     std::filesystem::create_directories(path.parent_path(), ec);
-    r.steps.push_back({[&v, path] {
+    const bool clean = r.body["clean"].yes(false);
+    r.steps.push_back({[&v, path, clean] {
         v.frame_shot = path.string();
+        v.frame_shot_clean = clean;
         return true;
     }});
     r.steps.push_back({[&v] { return v.frame_shot.empty(); }});
@@ -1469,6 +1479,7 @@ void op_record(Viewport &v, Request &r) {
                             : v.agent_inbox() / "recordings" / r.id;
     v.frame_capture = std::make_unique<FrameCapture>(folder);
     v.capture_fps = std::max(0.0, r.body["fps"].num(0.0));
+    v.capture_clean = r.body["clean"].yes(false);
     v.capture_clock = 0.0;
     reply_with(r, Json().str("path", folder.string()).text());
 }

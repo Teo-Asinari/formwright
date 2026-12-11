@@ -1,8 +1,13 @@
 {
-  "source_sha256": "787b626c5dfac3efcefb0f2310a836be8be21277e7a8f236a660f16092ecd6d3",
+  "source_sha256": "1d5e16c5e0009ead3a1605e9f31aaa68d0e70795eeb850869509e6a68ff06eba",
   "reviewed_documents": [
     "README.md",
+    "docs/AGENT_DRIVEN_WORKFLOW.md",
+    "docs/AGENT_PROTOCOL.md",
+    "docs/RAY_TRACING_PARITY.md",
+    "docs/README.md",
+    "docs/RENDER_OUTPUT.md",
     "docs/VIEWPORT_UX.md"
   ],
-  "reason": "Bug fix only: a viewport denoiser picked after the live GPU trace finished now receives the finished film. VIEWPORT_UX.md and USER_GUIDE.md already describe the denoiser as applying to the current view and say nothing of this failure; README.md is a feature overview the fix does not change."
+  "reason": "Agent-only capture option: clean frames for record and screenshot are taken before the UI pass and leave out scene overlays while an agent capture runs; interactive viewport behaviour is unchanged, so VIEWPORT_UX.md and README.md remain accurate. Documented in AGENT_DRIVEN_WORKFLOW.md."
 }

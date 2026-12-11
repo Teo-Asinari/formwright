@@ -2961,7 +2961,9 @@ void Viewport::render_scene(FrameLocals &locals) {
             glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
             glDisable(GL_DEPTH_TEST);
             glDepthMask(GL_FALSE);
-            glDrawArrays(GL_TRIANGLES, 0, static_cast<GLsizei>(rings.size()));
+            if (!clean_frame())
+                glDrawArrays(GL_TRIANGLES, 0,
+                             static_cast<GLsizei>(rings.size()));
             glDepthMask(GL_TRUE);
             glEnable(GL_DEPTH_TEST);
             glDisable(GL_BLEND);
@@ -2980,7 +2982,8 @@ void Viewport::render_scene(FrameLocals &locals) {
                                             : sculpt_brush.symmetry_y,
                                  on_surface ? surface_brush.symmetry_z
                                             : sculpt_brush.symmetry_z};
-            if (show_symmetry_plane && (mirror[0] || mirror[1] || mirror[2])) {
+            if (show_symmetry_plane && !clean_frame() &&
+                (mirror[0] || mirror[1] || mirror[2])) {
                 if (symmetry_extent_object != sculpt_object ||
                     symmetry_extent_revision != geometry_revision) {
                     const auto shape = object_shape(sculpt_object);
@@ -3374,6 +3377,10 @@ void Viewport::render_scene(FrameLocals &locals) {
     append_transform_gizmo(fixtures);
     append_xf_handles(fixtures);
     append_mesh_selection(overlay);
+    if (clean_frame()) {
+        overlay.clear();
+        fixtures.clear();
+    }
     if (!overlay.empty() || !fixtures.empty()) {
         glUseProgram(overlay_pipe);
         set_camera(overlay_pipe);

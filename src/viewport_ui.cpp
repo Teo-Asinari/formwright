@@ -8,6 +8,24 @@
 
 namespace formwright_viewport {
 
+void Viewport::take_frame_captures(bool clean) {
+    // The scene pass may end with an offscreen target bound; the frame is
+    // the window's.
+    if (clean)
+        glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+    if (!frame_shot.empty() && frame_shot_clean == clean) {
+        write_frame_png(frame_shot);
+        frame_shot.clear();
+    }
+    if (frame_capture && capture_clean == clean) {
+        int capture_w{}, capture_h{};
+        framebuffer_size(capture_w, capture_h);
+        frame_capture->capture(capture_w, capture_h);
+        if (capture_fps > 0.0)
+            capture_clock += 1.0 / capture_fps;
+    }
+}
+
 void Viewport::render_ui(FrameLocals &locals) {
     ui_timer.begin();
     ui_marks.mark(0);
@@ -26,6 +44,8 @@ void Viewport::render_ui(FrameLocals &locals) {
     auto &reticle = locals.reticle;
     const bool have_cursor = locals.have_cursor;
     const auto cursor_index = locals.cursor_index;
+    // A clean frame is the scene as drawn, before any interface.
+    take_frame_captures(true);
     // The glass blurs the rendered frame, so it works in physical pixels; the
     // panels over it are laid out in logical ones.
     int fb_w{}, fb_h{};
@@ -3043,17 +3063,7 @@ void Viewport::render_ui(FrameLocals &locals) {
     make_frame_opaque();
     if (lookdev_capture)
         capture_lookdev();
-    if (!frame_shot.empty()) {
-        write_frame_png(frame_shot);
-        frame_shot.clear();
-    }
-    if (frame_capture) {
-        int capture_w{}, capture_h{};
-        framebuffer_size(capture_w, capture_h);
-        frame_capture->capture(capture_w, capture_h);
-        if (capture_fps > 0.0)
-            capture_clock += 1.0 / capture_fps;
-    }
+    take_frame_captures(false);
     ui_marks.mark(6);
     ui_marks.finish();
     ui_timer.end();
