@@ -55,7 +55,7 @@ nav .links a:hover,nav .links a:focus-visible{color:#fff}
 .ex:nth-of-type(even) figure{order:2}
 .ex figure{margin:0}
 .ex .shot{border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px var(--line),0 18px 40px -24px rgba(0,0,0,.5)}
-.ex .shot img{width:100%;height:auto;display:block}
+.ex .shot img,.ex .shot video{width:100%;height:auto;display:block}
 .kicker{display:inline-block;font-weight:600;font-size:15px;color:var(--vio);margin-bottom:10px}
 .ex ul{margin:14px 0 0;padding-left:20px}
 .ex li{margin-bottom:6px}
@@ -159,8 +159,8 @@ footer p{margin:0;max-width:70ch}
 
     <article class="ex">
       <figure>
-        <div class="shot"><img src="img/sculpt.jpg" alt="Formwright in voxel sculpt mode: the bust in the viewport, the Tool panel listing Block Out, Build, Planes, Detail and Adjust brushes" loading="lazy" width="1600" height="900"></div>
-        <figcaption class="label">Voxel sculpt mode on a 150k-triangle museum scan, revoxelised at 5 mm.</figcaption>
+        <div class="shot"><video src="media/logo-sculpt.mp4" poster="media/logo-sculpt.jpg" width="1600" height="900" autoplay muted loop playsinline preload="metadata" aria-label="The word Formwright drawn in clay with the tube brush, letter by letter, each stroke in its own material, then shown path traced"></video></div>
+        <figcaption class="label">The Formwright logo, drawn with the tube brush and a material picked for each stroke. Sped up 3&times;, ending path traced.</figcaption>
       </figure>
       <div>
         <span class="kicker">Voxel sculpting</span>
@@ -320,5 +320,12 @@ footer p{margin:0;max-width:70ch}
     <p>Formwright is licensed under GPL-3.0. Bust scan: George Washington after Jean-Antoine Houdon, National Portrait Gallery, Smithsonian Institution, released CC0. Blender is a trademark of the Blender Foundation; Formwright is not affiliated with it.</p>
   </div>
 </footer>
+<script>
+// Demo clips loop silently; with reduced motion they wait for a click.
+if (matchMedia('(prefers-reduced-motion: reduce)').matches)
+  for (const v of document.querySelectorAll('video[autoplay]')) {
+    v.removeAttribute('autoplay'); v.pause(); v.controls = true;
+  }
+</script>
 </body>
 </html>
