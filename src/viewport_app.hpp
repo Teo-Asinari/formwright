@@ -2433,6 +2433,12 @@ struct Viewport {
     dcc::Vec3 tube_aim{};
     std::vector<std::pair<dcc::Vec3, float>> tube_trail;
     float tube_pressure = 1.F;
+    // The stroke's last few pressure reports, newest last: what the tube
+    // held before the pen began to lift (dcc::tube_release_pressure).
+    std::array<float, dcc::kTubeLiftReports> tube_recent_pressure{};
+    std::size_t tube_recent_count = 0;
+    void note_tube_pressure(float pressure, bool first);
+    [[nodiscard]] float tube_held_pressure() const;
     bool tube_following = false;
     dcc::TubeFollow tube_follow{};
     PaintClock::time_point tube_advanced{};

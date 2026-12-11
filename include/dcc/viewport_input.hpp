@@ -333,6 +333,26 @@ struct TubeFollow {
             end.z + dz * fraction};
 }
 
+// The pressure the tube is laid with over the span its end still owes the
+// pointer when the pen lifts. A pen's pressure falls to nothing in the last
+// few reports of a lift, and the tube trails the pointer by up to several
+// radii: laying that whole span at the last report's pressure drew a long
+// wire off the end of nearly every stroke. Instead the span keeps `held`,
+// the pressure from before the lift, and only its last `taper` (world
+// units from the end) eases down to `last`, so a stroke still ends in a
+// point, a short one. `to_end` is a point's distance from the span's end.
+[[nodiscard]] inline float tube_release_pressure(float to_end, float taper,
+                                                 float held, float last) {
+    if (!(taper > 0.F) || !(to_end < taper))
+        return held;
+    const float f = std::max(to_end, 0.F) / taper;
+    return last + (held - last) * f;
+}
+
+// The pressure before a lift: the firmest of the last few reports, which a
+// lift's fall (two or three reports) cannot all reach.
+constexpr std::size_t kTubeLiftReports = 4;
+
 // A stroke whose path is known before it is laid: a straight run between two
 // points, or a curve through several. Freehand needs none of this -- the
 // pointer is the path -- but a line and a spline have to be turned back into

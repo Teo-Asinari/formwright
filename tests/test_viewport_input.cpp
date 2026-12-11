@@ -563,6 +563,18 @@ int main() {
     // toward; the gap between them is what the viewport draws its ghost over,
     // and it is the whole reason a tube comes out smoother than the hand that
     // drew it.
+    // Lifting the pen: the span still owed keeps the pressure from before the
+    // lift, and only the last taper eases to the final report.
+    using dcc::tube_release_pressure;
+    check(tube_release_pressure(2.F, 0.5F, 0.7F, 0.F) == 0.7F,
+          "Beyond the taper the owed span keeps the held pressure");
+    check(tube_release_pressure(0.F, 0.5F, 0.7F, 0.F) == 0.F,
+          "The very end reaches the last report's pressure");
+    check(std::abs(tube_release_pressure(0.25F, 0.5F, 0.7F, 0.1F) - 0.4F) <
+              1e-6F,
+          "Halfway through the taper is halfway between the two");
+    check(tube_release_pressure(0.1F, 0.F, 0.7F, 0.F) == 0.7F,
+          "No taper leaves the held pressure throughout");
     using dcc::tube_follow_advance;
     using dcc::TubeFollow;
     using dcc::Vec3;

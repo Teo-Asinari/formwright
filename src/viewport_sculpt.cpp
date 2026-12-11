@@ -1764,21 +1764,47 @@ void Viewport::flush_tube() {
     if (sculpt_stroke && sculpt_tool == SculptTool::tube) {
         if (!tube_trail.empty())
             follow_tube_trail(0.F);
-        // The last span in short steps, so its pressure is the stroke's.
+        // The last span in short steps, at the pressure from before the pen
+        // began to lift, easing to the last report over one radius at the
+        // end (dcc::tube_release_pressure).
         const float radius = std::max(sculpt_brush.radius, 1e-4F);
         const auto from = tube_end;
         const auto span = sub(tube_target, from);
+        const float length = span_length(span);
+        const float held = tube_held_pressure();
         const int steps = std::clamp(
-            static_cast<int>(std::ceil(span_length(span) / (0.4F * radius))),
-            1, 96);
+            static_cast<int>(std::ceil(length / (0.4F * radius))), 1, 96);
         for (int k = 1; k <= steps; ++k) {
-            tube_end = add(from, scale(span, static_cast<float>(k) /
-                                                 static_cast<float>(steps)));
-            tube_step(tube_end, tube_pressure);
+            const float f = static_cast<float>(k) / static_cast<float>(steps);
+            tube_end = add(from, scale(span, f));
+            tube_step(tube_end,
+                      dcc::tube_release_pressure(length * (1.F - f), radius,
+                                                 held, tube_pressure));
         }
     }
     tube_following = false;
     tube_trail.clear();
+}
+
+void Viewport::note_tube_pressure(float pressure, bool first) {
+    if (first)
+        tube_recent_count = 0;
+    auto &recent = tube_recent_pressure;
+    if (tube_recent_count < recent.size()) {
+        recent[tube_recent_count++] = pressure;
+        return;
+    }
+    std::rotate(recent.begin(), recent.begin() + 1, recent.end());
+    recent.back() = pressure;
+}
+
+float Viewport::tube_held_pressure() const {
+    if (tube_recent_count == 0)
+        return tube_pressure;
+    return *std::max_element(
+        tube_recent_pressure.begin(),
+        tube_recent_pressure.begin() +
+            static_cast<std::ptrdiff_t>(tube_recent_count));
 }
 
 // Where the pointer is, for a path being placed: on the surface if it is over
@@ -2006,6 +2032,7 @@ void Viewport::sculpt_dab_at(int mx, int my) {
             // The pointer aims the tube; advance_tube is what lays the clay.
             tube_target = *point;
             tube_pressure = pressure;
+            note_tube_pressure(pressure, false);
             tube_trail.emplace_back(*point, pressure);
         } else if (sculpt_tool == SculptTool::paint) {
             if (sculpt->paint_to(*point, sculpt_brush.radius,

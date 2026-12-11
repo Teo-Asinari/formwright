@@ -1,11 +1,8 @@
 {
-  "source_sha256": "637c7256729db57df11516dbb7823c8912c8326076192bdc621bb1e799169c0e",
+  "source_sha256": "25a62a059b154541efe7ed87c79bc6014f60f07d76db54e82fc3cf7b454e19e3",
   "reviewed_documents": [
     "README.md",
-    "docs/AGENT_DRIVEN_WORKFLOW.md",
-    "docs/AGENT_PROTOCOL.md",
-    "docs/README.md",
     "docs/VIEWPORT_UX.md"
   ],
-  "reason": "Session recorder now stores voxel stroke material/tube state; replay restores it; agent glide takes per-frame poses; new scripts/render_session.py. SESSION_FORMAT.md and AGENT_DRIVEN_WORKFLOW.md updated; user guide and README unaffected (no UI or shortcut change)."
+  "reason": "Tube release taper: flush_tube keeps the pre-lift pressure over the owed span and tapers over one radius. USER_GUIDE tube paragraph updated; no shortcut or UI change."
 }

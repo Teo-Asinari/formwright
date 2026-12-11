@@ -3017,6 +3017,7 @@ void Viewport::handle_events() {
                             tube_aim = *point;
                             tube_trail.clear();
                             tube_pressure = pressure;
+                            note_tube_pressure(pressure, true);
                             tube_following = true;
                             tube_advanced = PaintClock::now();
                             tube_step(*point, pressure);

@@ -452,7 +452,10 @@ position/size to the grid, with turns in 15° steps. Its grid step follows zoom
 unless a step is typed. See the [sculpt workflow](painting-sculpting.md).
 The tube draws along the stroke, its thickness following pressure; the clay trails the pointer and a
 translucent ghost shows the span it is converging on, so a stroke comes out
-smoother than the hand that drew it and you can see where it is going. It
+smoother than the hand that drew it and you can see where it is going. When
+the pen lifts, the span the clay still owes keeps the pressure from before
+the lift and tapers only over its last radius, so a stroke ends in a short
+point rather than a long wire. It
 joins the clay beneath with a small rounded fillet, not a hard crease. Over
 the surface the reticle lies flat on it: outer ring the radius, inner ring
 where the falloff halves, a stem along the normal as long as one stroke's
