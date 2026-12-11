@@ -1,8 +1,8 @@
 {
-  "source_sha256": "25a62a059b154541efe7ed87c79bc6014f60f07d76db54e82fc3cf7b454e19e3",
+  "source_sha256": "787b626c5dfac3efcefb0f2310a836be8be21277e7a8f236a660f16092ecd6d3",
   "reviewed_documents": [
     "README.md",
     "docs/VIEWPORT_UX.md"
   ],
-  "reason": "Tube release taper: flush_tube keeps the pre-lift pressure over the owed span and tapers over one radius. USER_GUIDE tube paragraph updated; no shortcut or UI change."
+  "reason": "Bug fix only: a viewport denoiser picked after the live GPU trace finished now receives the finished film. VIEWPORT_UX.md and USER_GUIDE.md already describe the denoiser as applying to the current view and say nothing of this failure; README.md is a feature overview the fix does not change."
 }

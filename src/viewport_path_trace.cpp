@@ -1685,9 +1685,20 @@ void Viewport::advance_gpu_live(int width, int height) {
     if (gpu_live_dirty) {
         tracer.reset(gpu_live_settings.width, gpu_live_settings.height);
         gpu_live_dirty = false;
+        gpu_live_posted_samples = kNoFilmPosted;
     }
-    if (tracer.samples() >= viewport_samples || tracer.sampling_done())
+    if (tracer.samples() >= viewport_samples || tracer.sampling_done()) {
+        // Finished. A CPU denoiser chosen since then has no film to work on
+        // unless it is handed this one: without this the view stays empty.
+        if (!gpu_resolves_live() && tracer.samples() > 0 &&
+            gpu_live_posted_samples != tracer.samples()) {
+            live_trace->post_film(
+                std::make_shared<const dcc::TraceFilm>(tracer.read_film()));
+            gpu_live_posted_samples = tracer.samples();
+            gpu_live_posted_ticks = formwright_sdl::ticks();
+        }
         return;
+    }
     try {
         // On ray-tracing hardware a pass is a millisecond or two, so the
         // frame takes several while its budget lasts; the OpenGL walk takes
@@ -1720,6 +1731,7 @@ void Viewport::advance_gpu_live(int width, int height) {
     }
     if (gpu_resolves_live()) {
         gpu_live_resolve_dirty = true;
+        gpu_live_posted_samples = kNoFilmPosted;
         return;
     }
     const auto now = formwright_sdl::ticks();
@@ -1728,6 +1740,7 @@ void Viewport::advance_gpu_live(int width, int height) {
         live_trace->post_film(
             std::make_shared<const dcc::TraceFilm>(tracer.read_film()));
         gpu_live_posted_ticks = now;
+        gpu_live_posted_samples = tracer.samples();
     }
 }
 

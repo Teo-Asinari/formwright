@@ -4104,6 +4104,12 @@ struct Viewport {
     dcc::TraceSettings gpu_live_settings;
     bool gpu_live_dirty = false;
     std::uint32_t gpu_live_posted_ticks = 0;
+    // The film the live job last received from the GPU tracer, by its
+    // sample count; kNoFilmPosted when it has none of this film. With the
+    // GPU resolving the view itself, nothing is posted, so a switch to a
+    // CPU denoiser after the film finished must post it once.
+    static constexpr std::uint32_t kNoFilmPosted = ~0U;
+    std::uint32_t gpu_live_posted_samples = kNoFilmPosted;
     std::uint32_t gpu_render_posted_ticks = 0;
     std::uint32_t gpu_render_started_ticks = 0;
     bool gpu_render_done = false;
