@@ -21,6 +21,9 @@ snapshot is the large part.
 Formwright replays it while capturing at a fixed frame rate, with the
 camera's recorded moves smoothed to one pose a frame, so the video is
 smooth however slowly the frames drew.
+`--clean` records the model alone, without the interface or the brush's
+overlays; `--start` skips what the session did before that many seconds;
+`--finale` ends on that many seconds of the finished model, path traced.
 
 Read a session from Python with the `zstandard` package:
 

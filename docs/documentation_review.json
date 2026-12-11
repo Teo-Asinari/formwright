@@ -1,13 +1,8 @@
 {
-  "source_sha256": "1d5e16c5e0009ead3a1605e9f31aaa68d0e70795eeb850869509e6a68ff06eba",
+  "source_sha256": "5e608068120869da94d5f8dbe261eb00286eae4caab61ae35c372f741aad0b55",
   "reviewed_documents": [
     "README.md",
-    "docs/AGENT_DRIVEN_WORKFLOW.md",
-    "docs/AGENT_PROTOCOL.md",
-    "docs/RAY_TRACING_PARITY.md",
-    "docs/README.md",
-    "docs/RENDER_OUTPUT.md",
-    "docs/VIEWPORT_UX.md"
+    "docs/README.md"
   ],
-  "reason": "Agent-only capture option: clean frames for record and screenshot are taken before the UI pass and leave out scene overlays while an agent capture runs; interactive viewport behaviour is unchanged, so VIEWPORT_UX.md and README.md remain accurate. Documented in AGENT_DRIVEN_WORKFLOW.md."
+  "reason": "Script options only: render_session.py's usage is documented in its docstring and docs/SESSION_FORMAT.md (updated here); README.md and docs/README.md do not describe its options."
 }

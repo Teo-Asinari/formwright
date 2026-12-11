@@ -2,6 +2,7 @@
 """Renders a recorded session (F10) as a smooth video.
 
     render_session.py SESSION [-o demo.mp4] [--fps 30] [--width 1920]
+                      [--clean] [--start SECONDS] [--finale SECONDS]
 
 SESSION is a session-<date>_<time>.jsonl.zst (or the uncompressed .jsonl of
 one still recording) from a project's .formwright-rec folder; the snapshot
@@ -19,6 +20,15 @@ plays the session back:
 
 Each frame stands for 1/fps of the video however long it took to draw, so
 the result plays smoothly on any machine. ffmpeg then encodes the frames.
+
+--clean records the model alone: no panels, menus, status bar, notices,
+brush reticle or tube ghost. --start drops everything the session did
+before that many seconds in, such as strokes that missed the model (only
+strokes that changed nothing should be dropped: the rest would be missing).
+--finale ends on that many seconds of the finished model, path traced: the
+view frames the object and swings gently while every frame is traced to
+--finale-samples samples before it is kept, so it costs seconds a frame;
+the build-up dissolves into it.
 
 From WSL it drives the installed Windows build (as formwright_agent.py
 does); --exe runs a local build instead, such as a Linux one.
@@ -167,7 +177,12 @@ def find_ffmpeg():
 
 def run(args):
     session = Path(args.session).resolve()
+    if args.finale_only and args.finale <= 0:
+        sys.exit("--finale-only needs --finale SECONDS")
     events = load_session(session)
+    if args.start > 0:
+        events = events[:1] + [e for e in events[1:]
+                               if e.get("t", 0.0) >= args.start]
     head = events[0]
     snapshot = session.parent / head["snapshot"]
     if not snapshot.exists():
@@ -175,10 +190,13 @@ def run(args):
     view_w, view_h = head["view"]
     width = args.width - args.width % 2
     height = round(width * view_h / view_w / 2) * 2
-    mode = next((e["mode"] for e in events if e["type"] == "mode"), "object")
+    # The mode the strokes were made in: a session opens with a `mode` event
+    # for where it began, often object mode before the switch to sculpting.
+    mode = next((e["mode"] for e in events if e["type"] == "stroke"),
+                "object")
     if mode not in ("sculpt_voxel", "sculpt_surface", "paint"):
-        sys.exit(f"the session starts in {mode}: only sculpt and paint "
-                 "sessions are rendered")
+        sys.exit(f"the session's strokes are in {mode}: only sculpt and "
+                 "paint sessions are rendered")
 
     out = Path(args.output).resolve()
     agent_dir = Path(tempfile.mkdtemp(prefix="fw-render-"))
@@ -229,7 +247,7 @@ def run(args):
         g.call("wait", frames=3)
         rec_path = to_windows(frames_dir) if in_wsl() and not args.exe \
             else str(frames_dir)
-        g.call("record", path=rec_path, fps=args.fps)
+        g.call("record", path=rec_path, fps=args.fps, clean=args.clean)
         g.call("wait", frames=round(args.lead * args.fps))
         done = 0
         log = open(args.log, "w") if args.log else None
@@ -271,6 +289,10 @@ def run(args):
         g.call("wait", frames=round(args.tail * args.fps))
         result = g.call("record", stop=True)
         print(f"{result['frames']} frames")
+        if args.finale > 0:
+            finale_dir = agent_dir / "finale"
+            finale_dir.mkdir(exist_ok=True)
+            render_finale(g, args, view, finale_dir)
     finally:
         try:
             g.call("quit", force=True, timeout=30)
@@ -279,20 +301,115 @@ def run(args):
         if proc:
             proc.wait(timeout=60)
 
-    frames_local = frames_dir
-    first = sorted(frames_local.glob("frame_*.png"))
+    if args.finale_only:
+        encode(agent_dir / "finale", out, args)
+    elif args.finale > 0:
+        build = agent_dir / "build.mp4"
+        finale = agent_dir / "finale.mp4"
+        encode(frames_dir, build, args)
+        encode(agent_dir / "finale", finale, args)
+        dissolve(build, finale, out, args)
+    else:
+        encode(frames_dir, out, args)
+    if not args.keep_frames:
+        shutil.rmtree(agent_dir, ignore_errors=True)
+    print(f"wrote {out}")
+
+
+def encode(folder, out, args):
+    first = sorted(folder.glob("frame_*.png"))
     if not first:
-        sys.exit(f"no frames in {frames_local}")
+        sys.exit(f"no frames in {folder}")
     pattern = first[0].name[:6] + "%0" + str(len(first[0].stem) - 6) + "d.png"
     start = int(first[0].stem[6:])
     subprocess.run([find_ffmpeg(), "-v", "error", "-y", "-framerate",
                     str(args.fps), "-start_number", str(start), "-i",
-                    str(frames_local / pattern), "-c:v", "libx264", "-crf",
+                    str(folder / pattern), "-c:v", "libx264", "-crf",
                     str(args.crf), "-preset", "slow", "-pix_fmt", "yuv420p",
                     "-movflags", "+faststart", str(out)], check=True)
-    if not args.keep_frames:
-        shutil.rmtree(agent_dir, ignore_errors=True)
-    print(f"wrote {out}")
+
+
+def duration_of(video):
+    out = subprocess.run(
+        [shutil.which("ffprobe", path=str(Path(find_ffmpeg()).parent))
+         or "ffprobe", "-v", "error", "-show_entries", "format=duration",
+         "-of", "csv=p=0", str(video)],
+        capture_output=True, text=True, check=True).stdout
+    return float(out.strip())
+
+
+def dissolve(build, finale, out, args, seconds=1.0):
+    """The build-up dissolving into the path-traced finale."""
+    offset = max(duration_of(build) - seconds, 0.0)
+    subprocess.run([find_ffmpeg(), "-v", "error", "-y", "-i", str(build),
+                    "-i", str(finale), "-filter_complex",
+                    f"[0:v][1:v]xfade=transition=fade:duration={seconds}:"
+                    f"offset={offset:.3f},format=yuv420p",
+                    "-c:v", "libx264", "-crf", str(args.crf), "-preset",
+                    "slow", "-movflags", "+faststart", str(out)], check=True)
+
+
+def trace_state(g):
+    trace = g.call("state")["trace"]
+    if trace.get("error"):
+        sys.exit(f"path tracing failed: {trace['error']}")
+    return trace
+
+
+def wait_trace(g, done, what, timeout=120):
+    """Polls the live trace until done(trace) holds."""
+    deadline = time.monotonic() + timeout
+    while True:
+        trace = trace_state(g)
+        if done(trace):
+            return trace
+        if time.monotonic() > deadline:
+            print(f"\n{what}: still waiting after {timeout} s; going on")
+            return trace
+        time.sleep(0.05)
+
+
+def render_finale(g, args, view, folder):
+    """The finished model path traced from the view the build-up ended on,
+    swinging gently about it, each frame traced to --finale-samples samples
+    before it is kept. (Framing the selection instead frames the object the
+    strokes began on, which may be a small part of what they made.)
+
+    Each frame is traced with no denoiser, so the GPU resolves the view
+    and the sample count is the tracer's own; then Open Image Denoise is
+    switched on to denoise that film once, and the frame is kept when its
+    image has arrived. Denoising every update instead costs the frame a
+    film read back and a CPU denoise each tenth of a second."""
+    base = list(view)
+    samples = args.finale_samples
+    g.call("set", values={"shading": "path traced",
+                          "render.viewport_resolution": "1/1",
+                          "render.viewport_samples": str(samples)})
+    frames = max(1, round(args.finale * args.fps))
+    swing = math.radians(args.finale_swing)
+    path = to_windows(folder) if in_wsl() and not args.exe else str(folder)
+    sep = "\\" if in_wsl() and not args.exe else "/"
+    began = time.monotonic()
+    for f in range(frames):
+        g.call("set", values={"render.viewport_denoise": "Off"})
+        yaw = base[3] + swing * math.sin(2 * math.pi * f / frames)
+        g.call("set", values={"camera.target": base[:3], "camera.yaw": yaw,
+                              "camera.pitch": base[4],
+                              "camera.distance": base[5]})
+        g.call("wait", frames=2)
+        wait_trace(g, lambda t: t.get("samples", 0) >= samples,
+                   f"frame {f} tracing")
+        image = trace_state(g).get("image", 0)
+        g.call("set", values={"render.viewport_denoise": "OpenImageDenoise"})
+        wait_trace(g, lambda t: t.get("image", 0) != image and
+                   t.get("samples", 0) >= samples, f"frame {f} denoising",
+                   timeout=60)
+        g.call("screenshot", path=f"{path}{sep}frame_{f:06d}.png",
+               clean=True)
+        left = (time.monotonic() - began) / (f + 1) * (frames - f - 1)
+        print(f"\rfinale {f + 1}/{frames}, about {left / 60:.0f} min left ",
+              end="", flush=True)
+    print()
 
 
 def main():
@@ -312,6 +429,20 @@ def main():
                                          "path traced"],
                    help="viewport shading (default: the snapshot's)")
     p.add_argument("--crf", type=int, default=18)
+    p.add_argument("--clean", action="store_true",
+                   help="the model alone: no interface or brush overlays")
+    p.add_argument("--start", type=float, default=0.0,
+                   help="skip what the session did before this many seconds")
+    p.add_argument("--finale", type=float, default=0.0,
+                   help="seconds of the finished model, path traced, to end on")
+    p.add_argument("--finale-only", action="store_true",
+                   help="write only the finale (the session is still "
+                   "replayed, to build the model, but its frames are not "
+                   "encoded)")
+    p.add_argument("--finale-samples", type=int, default=64,
+                   help="samples each finale frame is traced to")
+    p.add_argument("--finale-swing", type=float, default=20.0,
+                   help="how far the finale's view swings each way, degrees")
     p.add_argument("--exe", help="a local formwright_viewport to run")
     p.add_argument("--keep-frames", action="store_true")
     p.add_argument("--log", help="write each step, with the frame it began "
